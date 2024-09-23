@@ -1,16 +1,24 @@
-import React from 'react';
-import { View, Text, Button } from 'react-native';
-import { useRouter } from 'expo-router';
+import { NativeModules, View, Text, Button } from 'react-native';
 
-const NfcScreen = () => {
-  const router = useRouter();
+const { CardlinkModule } = NativeModules;
+
+console.log('CardlinkModule:', CardlinkModule);
+
+const NFCScreen = () => {
+  const handlePress = () => {
+    if (CardlinkModule) {
+      CardlinkModule.showToast('Message toast');
+    } else {
+      console.log('CardlinkModule is not available');
+    }
+  };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ fontSize: 24, marginBottom: 20 }}>NFC Scanner Screen</Text>
-      <Button title="Go Back Home" onPress={() => router.push('/')} />
+    <View>
+      <Text>NFC Screen</Text>
+      <Button title="Show Native Toast" onPress={handlePress} />
     </View>
   );
 };
 
-export default NfcScreen;
+export default NFCScreen;
