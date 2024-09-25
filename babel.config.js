@@ -3,17 +3,16 @@ module.exports = function (api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
-      [
-        'module-resolver',
-        {
-          root: ['./src'],
-          extensions: ['.ts', '.tsx', '.js', '.json'],
-          alias: {
-            '@app': './src/app',
-            '@assets': './src/assets'
-          }
-        }
-      ]
-    ]
+        [
+          'module-resolver',
+          {
+            root: ['./src'],
+            alias: {
+              '@features': './src/features',
+              '@shared': './src/shared',
+            },
+          },
+        ],
+      ],
   };
 };

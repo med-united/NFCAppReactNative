@@ -27,6 +27,7 @@
     "ios": {
       "bundleIdentifier": "de.servicehealtherx.NFCAppReactNative"
     },
+    "scheme": "nfcappreactnative",
     "plugins": [
       "expo-router"
     ],
