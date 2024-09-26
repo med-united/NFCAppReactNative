@@ -1,1 +1,1 @@
-export { WebSocketSelectionScreen as default } from "@features/cardlink/screens"
+export { WebSocketConnectionScreen as default } from "@features/cardlink/screens"

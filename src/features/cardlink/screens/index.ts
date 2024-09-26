@@ -1,3 +1,2 @@
-export * from './websocketselection.screen';
-export * from './websocketurlselection.screen';
-export * from './nfc.screen';
+export * from './websocketconnection.screen';
+export * from './phoneverification.screen';
