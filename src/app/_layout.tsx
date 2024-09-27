@@ -4,6 +4,8 @@ import { Stack } from "expo-router";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useFonts } from "expo-font";
 
+import { WebSocketProvider } from "@features/cardlink/context"
+
 export {
     ErrorBoundary,
 } from "expo-router";
@@ -24,12 +26,14 @@ const RootLayout = () => {
     }
 
     return (
+        <WebSocketProvider>
         <Stack>
             <Stack.Screen
                 name="(app)"
                 options={{ headerShown: false }}
             />
         </Stack>
+        </WebSocketProvider>
     );
 };
 

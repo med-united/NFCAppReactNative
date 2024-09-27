@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Modal, StyleSheet, Alert, ActivityIndicator, TouchableOpacity, ScrollView } from 'react-native';
-import { Picker } from '@react-native-picker/picker';
+import { View, Text, Modal, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Picker } from '@react-native-picker/picker';
+import { useWebSocketContext } from '@features/cardlink/context';
 
 const WebSocketConnectionScreen = () => {
   const router = useRouter();
+  const { connect, connectionMessage, isConnected } = useWebSocketContext();
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedBroker, setSelectedBroker] = useState('');
-  const [socket, setSocket] = useState<WebSocket | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [connectionMessage, setConnectionMessage] = useState('');
   const [showConnectionResultModal, setShowConnectionResultModal] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
 
@@ -28,45 +28,23 @@ const WebSocketConnectionScreen = () => {
 
     setModalVisible(false);
     setIsLoading(true);
-    setConnectionMessage('');
-    setShowConnectionResultModal(false);
-    setShowErrorModal(false);
-
-    const ws = new WebSocket(selectedBroker);
-
-    ws.onopen = () => {
-      setConnectionMessage(`Connected to ${selectedBroker}`);
-      setSocket(ws);
-      setIsLoading(false);
-      setShowConnectionResultModal(true);
-    };
-
-    ws.onmessage = (e) => {
-      // Handle messages received from the server
-    };
-
-    ws.onerror = (e) => {
-      setIsLoading(false);
-      setConnectionMessage('Connection couldn’t be established.');
-      setShowErrorModal(true);
-    };
-
-    ws.onclose = (e) => {
-      setConnectionMessage('Connection closed');
-      setSocket(null);
-      setIsLoading(false);
-      setShowErrorModal(true);
-    };
+    connect(selectedBroker);
   };
 
-  // Cleanup WebSocket connection when the component is unmounted
   useEffect(() => {
-    return () => {
-      if (socket) {
-        socket.close();
-      }
-    };
-  }, [socket]);
+    if (isConnected) {
+      setIsLoading(false);
+      setShowConnectionResultModal(true);
+    } else if (connectionMessage) {
+      setIsLoading(false);
+      setShowErrorModal(true);
+    }
+  }, [isConnected, connectionMessage]);
+
+  const handleRetry = () => {
+    setShowErrorModal(false);
+    setModalVisible(true);
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -92,7 +70,6 @@ const WebSocketConnectionScreen = () => {
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>Select a WebSocket Connection:</Text>
 
-              {/* Picker for websocket URL selection */}
               <Picker
                 selectedValue={selectedBroker}
                 style={styles.picker}
@@ -130,7 +107,10 @@ const WebSocketConnectionScreen = () => {
           transparent={true}
           visible={showConnectionResultModal}
           animationType="slide"
-          onRequestClose={() => setShowConnectionResultModal(false)}
+          onRequestClose={() => {
+            setShowConnectionResultModal(false);
+            router.push('cardlink/phoneverification');
+          }}
         >
           <View style={styles.resultContainer}>
             <View style={styles.resultContent}>
@@ -157,13 +137,10 @@ const WebSocketConnectionScreen = () => {
         >
           <View style={styles.errorContainer}>
             <View style={styles.errorContent}>
-              <Text style={styles.errorTitle}>Connection couldn’t be established</Text>
+              <Text style={styles.errorTitle}>{connectionMessage}</Text>
               <TouchableOpacity
                 style={styles.modalButton}
-                onPress={() => {
-                  setShowErrorModal(false);
-                  setModalVisible(true);
-                }}
+                onPress={handleRetry}
               >
                 <Text style={styles.modalButtonText}>Retry</Text>
               </TouchableOpacity>
@@ -203,7 +180,6 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     shadowColor: '#000',
     shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
     shadowRadius: 4,
     elevation: 3,
   },
@@ -211,13 +187,12 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 18,
     fontWeight: '600',
-    textAlign: 'center',
   },
   modalContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: 'center',
   },
   modalContent: {
     width: '80%',
@@ -233,15 +208,18 @@ const styles = StyleSheet.create({
   picker: {
     width: '100%',
     height: 50,
+    marginBottom: 20,
   },
   buttonContainer: {
-    marginTop: 20,
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
   modalButton: {
     backgroundColor: '#15A460',
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 25,
+    marginTop: 10,
   },
   modalButtonText: {
     color: '#fff',
@@ -252,7 +230,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.5)', // Ensures dark background while loading
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   loadingText: {
     marginTop: 20,
@@ -280,8 +258,8 @@ const styles = StyleSheet.create({
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    alignItems: 'center',
   },
   errorContent: {
     width: '80%',

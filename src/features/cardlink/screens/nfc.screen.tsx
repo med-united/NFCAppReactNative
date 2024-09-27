@@ -21,4 +21,4 @@ const NFCScreen = () => {
   );
 };
 
-export default NFCScreen;
+export { NFCScreen };
