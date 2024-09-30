@@ -1,0 +1,1 @@
+export { CardScanScreen as default } from "@features/cardlink/screens"

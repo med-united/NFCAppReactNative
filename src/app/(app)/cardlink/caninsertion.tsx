@@ -1,0 +1,1 @@
+export { CanInsertionScreen as default } from "@features/cardlink/screens"

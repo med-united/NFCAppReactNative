@@ -1,12 +1,46 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Modal } from 'react-native';
 import { useWebSocketContext } from '@features/cardlink/context';
+import { useRouter } from 'expo-router';
 
 const PhoneVerificationScreen = () => {
     const [phoneNumber, setPhoneNumber] = useState('');
     const [smsCode, setSmsCode] = useState('');
-    const { sendMessage, isConnected, cardSessionId } = useWebSocketContext();
+    const [errorMessage, setErrorMessage] = useState('');
+    const { sendMessage, isConnected, cardSessionId, onMessage } = useWebSocketContext();
     const [isModalVisible, setModalVisible] = useState(false);
+    const router = useRouter();
+
+    useEffect(() => {
+        const messageHandler = (message: any) => {
+            if (Array.isArray(message) && message.length > 0) {
+                const messageData = message[0];
+
+                if (messageData.type === 'confirmSMSCodeResponse') {
+                    try {
+                        const decodedPayload = JSON.parse(atob(messageData.payload));
+                        console.log(decodedPayload);
+
+                        if (decodedPayload.result === 'SUCCESS') {
+                            router.push('cardlink/caninsertion');
+                        } else {
+                            setErrorMessage("The code you entered is incorrect. Please try again.");
+                        }
+                    } catch (error) {
+                        console.error("Error decoding payload:", error);
+                    }
+                } else {
+                    console.log("Unhandled message type:", messageData.type);
+                }
+            } else {
+                console.log("Unexpected message format:", message);
+            }
+        };
+
+        onMessage(messageHandler);
+
+        return () => {};
+    }, [onMessage, router]);
 
     const handleSendRequestSMSCode = () => {
         console.log('isConnected:', isConnected);
@@ -58,7 +92,7 @@ const PhoneVerificationScreen = () => {
             console.log('Sending confirmSMSCode message:', message);
             sendMessage(message);
 
-            setModalVisible(false);
+            setErrorMessage('');
         } else {
             alert('Please enter the SMS code.');
         }
@@ -101,6 +135,11 @@ const PhoneVerificationScreen = () => {
             onChangeText={setSmsCode}
             keyboardType="numeric"
         />
+
+        {/* Error message display */}
+        {errorMessage ? (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+        ) : null}
 
         <View style={styles.buttonRow}>
         <TouchableOpacity
@@ -199,6 +238,10 @@ const styles = StyleSheet.create({
     },
     confirmButton: {
         flex: 1,
+    },
+    errorText: {
+        color: 'red',
+        marginTop: 10,
     },
 });
 

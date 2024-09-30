@@ -4,7 +4,7 @@ const { CardlinkModule } = NativeModules;
 
 console.log('CardlinkModule:', CardlinkModule);
 
-const NFCScreen = () => {
+const CardScanScreen = () => {
   const handlePress = () => {
     if (CardlinkModule) {
       CardlinkModule.showToast('Message toast');
@@ -21,4 +21,4 @@ const NFCScreen = () => {
   );
 };
 
-export { NFCScreen };
+export { CardScanScreen };
