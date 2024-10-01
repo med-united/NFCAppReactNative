@@ -169,6 +169,14 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    implementation group: 'de.gematik.ti', name: 'cardreader.provider.api', version: '1.2.1'
+    implementation group: 'de.gematik.ti', name: 'cardreader.provider.nfc', version: '1.1.2'
+    implementation group: 'de.gematik.ti', name: 'healthcard.access', version: '1.2.1'
+    implementation group: 'de.gematik.ti', name: 'healthcard.control.common', version: '1.0.0'
+    implementation group: 'de.gematik.ti', name: 'openhealthcard.common', version: '1.1.2'
+    implementation group: 'de.gematik.ti', name: 'openhealthcard.events', version: '1.2.0'
+    implementation group: 'de.gematik.ti', name: 'utils', version: '1.2.1'
+
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";
