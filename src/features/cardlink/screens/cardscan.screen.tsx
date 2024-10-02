@@ -7,7 +7,9 @@ const { CardlinkModule } = NativeModules;
 console.log('CardlinkModule:', CardlinkModule);
 
 const CardScanScreen = () => {
-    const { canNumber } = route.params;
+    const route = useRoute();
+    const { canNumber } = route.params || { canNumber: '' };
+    console.log('Received CAN Number:', canNumber);
 
     const handlePress = () => {
         if (CardlinkModule) {

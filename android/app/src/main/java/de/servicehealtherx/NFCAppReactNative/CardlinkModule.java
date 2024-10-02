@@ -2,6 +2,7 @@ package de.servicehealtherx.NFCAppReactNative;
 
 import android.util.Log;
 import android.widget.Toast;
+import android.nfc.NfcAdapter;
 
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
@@ -10,6 +11,9 @@ import com.facebook.react.bridge.ReactMethod;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
+import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
+import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
+import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
@@ -24,10 +28,17 @@ public class CardlinkModule extends ReactContextBaseJavaModule {
 
     private static final String TAG = "CardlinkModule";
     private HealthCard healthCard;
-    private String canNumber = "123456";
+    private String canNumber = "634344";
+
+    private NfcCardReader nfcCardReader;
+    private NfcAdapter nfcAdapter;
+    private NfcCardChecker nfcCardChecker;
 
     CardlinkModule(ReactApplicationContext context) {
         super(context);
+        nfcAdapter = NfcAdapter.getDefaultAdapter(context);
+        nfcCardReader = new NfcCardReader(nfcAdapter, context);
+        nfcCardChecker = new NfcCardChecker(nfcCardReader);
         Log.d(TAG, "CardlinkModule initialized");
     }
 
