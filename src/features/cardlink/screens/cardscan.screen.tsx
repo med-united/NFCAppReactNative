@@ -13,7 +13,7 @@ const CardScanScreen = () => {
 
     const handlePress = () => {
         if (CardlinkModule) {
-            CardlinkModule.showToast('Message toast');
+            CardlinkModule.startNFCDiscovery();
         } else {
         console.log('CardlinkModule is not available');
         }
@@ -23,7 +23,7 @@ const CardScanScreen = () => {
         <View style={styles.container}>
         <Text style={styles.titleText}>Card Scan Screen</Text>
         <Text style={styles.subtitleText}>Your CAN number is: {canNumber}</Text>
-        <Button title="Show Native Toast" onPress={handlePress} />
+        <Button title="Karte verbinden" onPress={handlePress} />
         </View>
     );
 };

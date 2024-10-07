@@ -1,45 +1,34 @@
 package de.servicehealtherx.NFCAppReactNative;
 
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.nfc.NfcAdapter;
+import android.nfc.Tag;
+import android.nfc.tech.NfcA;
+import android.nfc.tech.NfcB;
+import android.nfc.tech.IsoDep;
 import android.util.Log;
 import android.widget.Toast;
-import android.nfc.NfcAdapter;
 
+import com.facebook.react.bridge.LifecycleEventListener;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
-import org.greenrobot.eventbus.EventBus;
-import org.greenrobot.eventbus.Subscribe;
 
-import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
-import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
-import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-import de.gematik.ti.cardreader.provider.api.card.ICard;
-import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
-import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
-import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
-import de.gematik.ti.healthcardaccess.HealthCard;
-import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
-import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
-import de.gematik.ti.healthcardaccess.operation.ResultOperation;
+import java.io.IOException;
 
-public class CardlinkModule extends ReactContextBaseJavaModule {
+public class CardlinkModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
 
-    private static final String TAG = "CardlinkModule";
-    private HealthCard healthCard;
-    private String canNumber = "634344";
-
-    private NfcCardReader nfcCardReader;
+    private PendingIntent pendingIntent;
     private NfcAdapter nfcAdapter;
-    private NfcCardChecker nfcCardChecker;
 
     CardlinkModule(ReactApplicationContext context) {
         super(context);
+        context.addLifecycleEventListener(this);
         nfcAdapter = NfcAdapter.getDefaultAdapter(context);
-        nfcCardReader = new NfcCardReader(nfcAdapter, context);
-        nfcCardChecker = new NfcCardChecker(nfcCardReader);
-        Log.d(TAG, "CardlinkModule initialized");
+        Log.d("CardlinkModule", "NFC adapter initialized");
     }
 
     @Override
@@ -47,38 +36,43 @@ public class CardlinkModule extends ReactContextBaseJavaModule {
         return "CardlinkModule";
     }
 
-    @ReactMethod
-    public void showToast(String message) {
-        Toast.makeText(getReactApplicationContext(), message, Toast.LENGTH_LONG).show();
-    }
-
-    @Subscribe
-    public void onPaceKeyEvent(RequestPaceKeyEvent event) {
-        ICard card = event.getCard();
-        try {
-            healthCard = new HealthCard(card);
-            Log.d(TAG, "Card found");
-
-            ResultOperation<PaceKey> resultOperation = new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey();
-
-            resultOperation.subscribe(
-                    paceKey -> {
-                        Log.d(TAG, "PaceKey negotiated successfully: " + paceKey.toString());
-                        event.getResponseListener().handlePaceKey(paceKey);
-                    },
-                    throwable -> {
-                        Log.e(TAG, "PaceKey negotiation failed! " + throwable.getMessage());
-                        handlePaceKeyError(throwable);
-                        return null;
-                    }
+    @Override
+    public void onHostResume() {
+        if (getCurrentActivity() != null && pendingIntent == null) {
+            pendingIntent = PendingIntent.getActivity(
+                    getReactApplicationContext(), 0,
+                    new Intent(getReactApplicationContext(), getCurrentActivity().getClass())
+                            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                    PendingIntent.FLAG_MUTABLE
             );
-        } catch (Exception e) {
-            Log.e(TAG, "Error during card communication", e);
-            showToast("Error reading card");
+            Log.d("CardlinkModule", "PendingIntent created");
         }
     }
 
-    private void handlePaceKeyError(Throwable throwable) {
-        Log.e(TAG, "PaceKey negotiation error: " + throwable.getMessage());
+    @Override
+    public void onHostPause() {
+    }
+
+    @Override
+    public void onHostDestroy() {
+    }
+
+    @ReactMethod
+    public void startNFCDiscovery() {
+        if (nfcAdapter != null && pendingIntent != null) {
+            nfcAdapter.enableForegroundDispatch(
+                    getCurrentActivity(), pendingIntent, null, null);
+            Log.d("CardlinkModule", "NFC foreground dispatch enabled");
+        } else {
+            Log.e("CardlinkModule", "NFC Adapter or PendingIntent not available");
+        }
+    }
+
+    @ReactMethod
+    public void stopNFCDiscovery() {
+        if (nfcAdapter != null) {
+            nfcAdapter.disableForegroundDispatch(getCurrentActivity());
+            Log.d("CardlinkModule", "NFC foreground dispatch disabled");
+        }
     }
 }
