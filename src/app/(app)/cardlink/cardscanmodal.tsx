@@ -1,0 +1,1 @@
+export { CardScanModal as default } from "@features/cardlink/screens"
