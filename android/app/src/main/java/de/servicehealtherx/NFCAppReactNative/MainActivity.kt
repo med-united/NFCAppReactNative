@@ -7,11 +7,6 @@ import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
-import android.nfc.NfcAdapter
-
-import android.app.PendingIntent
-import android.content.Intent
-import android.content.IntentFilter
 
 import expo.modules.ReactActivityDelegateWrapper
 

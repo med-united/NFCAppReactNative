@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Button, Alert, Text, SafeAreaView, ScrollView, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { NativeModules } from 'react-native';
@@ -9,11 +9,14 @@ const { CardlinkModule } = NativeModules;
 const CardScanScreen = () => {
     const route = useRoute();
     const { canNumber } = route.params || { canNumber: '' };
-    console.log('Received CAN Number:', canNumber);
 
     const [loading, setLoading] = useState(false);
     const [scanResult, setScanResult] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
+
+    useEffect(() => {
+        console.log('Received CAN Number:', canNumber);
+    }, [canNumber]);
 
     const startNFCScan = () => {
         setLoading(true);
