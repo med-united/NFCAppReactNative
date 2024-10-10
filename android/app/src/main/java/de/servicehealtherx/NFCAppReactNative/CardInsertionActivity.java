@@ -9,13 +9,11 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import org.greenrobot.eventbus.EventBus;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 
 public class CardInsertionActivity extends AppCompatActivity {
 
     private NfcAdapter nfcAdapter;
     private NfcCardReader nfcCardReader;
-    private NfcCardChecker nfcCardChecker;
     private PendingIntent pendingIntent;
     private boolean isProcessingNfcTag = false;
     private CardCommandHandler cardCommandHandler;
@@ -24,8 +22,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Log.d("CardInsertionActivity", "onCreate called");
-
-        setContentView(R.layout.activity_card_insertion);
 
         initializeNfcAdapter();
         initializeCardReader();
@@ -48,14 +44,13 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void initializeCardReader() {
         nfcCardReader = new NfcCardReader(nfcAdapter, this);
-        nfcCardChecker = new NfcCardChecker(nfcCardReader);
         Log.d("CardInsertionActivity", "Card reader initialized");
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        initializeEventBus(); // Call after cardCommandHandler initialization
+        initializeEventBus();
         startNFCDiscovery();
         Log.d("CardInsertionActivity", "onResume called");
     }
@@ -98,42 +93,59 @@ public class CardInsertionActivity extends AppCompatActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        Log.d("CardInsertionActivity", "New NFC Intent received");
 
         if (isProcessingNfcTag) {
             Log.d("CardInsertionActivity", "Already processing NFC tag, ignoring duplicate");
             return;
         }
 
-        isProcessingNfcTag = true;
-        Log.d("CardInsertionActivity", "New NFC Intent received");
-
         if (NfcAdapter.ACTION_TAG_DISCOVERED.equals(intent.getAction())) {
-            Log.d("CardInsertionActivity", "NFC Tag discovered!");
-
             Tag tag = intent.getParcelableExtra(NfcAdapter.EXTRA_TAG);
             if (tag != null) {
+                isProcessingNfcTag = true;
+                Log.d("CardInsertionActivity", "NFC Tag discovered!");
+
+                nfcAdapter.disableForegroundDispatch(this);
+
                 nfcCardReader.onTagDiscovered(tag);
+
+
             } else {
                 Log.e("CardInsertionActivity", "Received NFC Intent without tag data");
+                setResult(RESULT_CANCELED);
+                finish();
             }
         } else {
             Log.e("CardInsertionActivity", "Received an invalid NFC action");
             setResult(RESULT_CANCELED);
             finish();
         }
-
-        isProcessingNfcTag = false;
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         Log.d("CardInsertionActivity", "onStop called");
+        if (nfcAdapter != null) {
+            nfcAdapter.disableForegroundDispatch(this);
+        }
+        Log.d("CardInsertionActivity", "NFC discovery stopped");
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        unregisterEventBus();
         Log.d("CardInsertionActivity", "onDestroy called");
+    }
+
+    public void sendReadEgkDataToReactNative(String jsonData) {
+        Log.d("CardInsertionActivity", "Sending JSON data: " + jsonData);
+        Intent resultIntent = new Intent();
+        resultIntent.putExtra("egkData", jsonData);
+        setResult(RESULT_OK, resultIntent);
+        Log.d("CardInsertionActivity", "Activity finishing with result");
+        finish();
     }
 }

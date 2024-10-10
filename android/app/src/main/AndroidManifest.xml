@@ -52,7 +52,9 @@
     </activity>
     <activity
         android:name=".CardInsertionActivity"
+        android:launchMode="singleTask"
         android:theme="@style/TransparentTheme"
+        android:excludeFromRecents="true"
         android:exported="true">
       <intent-filter>
         <action android:name="android.nfc.action.NDEF_DISCOVERED" />

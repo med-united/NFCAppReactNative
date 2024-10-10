@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { View, Button, Alert, Text, SafeAreaView, ScrollView, StyleSheet } from 'react-native';
+import { View, Button, Text, SafeAreaView, ScrollView, StyleSheet } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { NativeModules } from 'react-native';
 import { CardScanModal } from '@features/cardlink/screens/cardscan.modal';
+import { useRouter } from 'expo-router';
 
 const { CardlinkModule } = NativeModules;
 
 const CardScanScreen = () => {
     const route = useRoute();
+    const router = useRouter();
     const { canNumber } = route.params || { canNumber: '' };
 
     const [loading, setLoading] = useState(false);
@@ -26,18 +28,23 @@ const CardScanScreen = () => {
         CardlinkModule.startCardInsertionActivity()
             .then((nfcTag) => {
                 setLoading(false);
-                const successMessage = `NFC Tag scanned: ${nfcTag}`;
-                setScanResult(successMessage);
-                Alert.alert("Success", successMessage);
-                setModalVisible(false);
+                console.log(`NFC Tag scanned: ${nfcTag}`);
+                setScanResult('NFC Tag scanned successfully!');
             })
             .catch((error) => {
                 setLoading(false);
                 const errorMessage = `NFC scan failed: ${error.message}`;
                 setScanResult(errorMessage);
-                Alert.alert("Error", errorMessage);
-                setModalVisible(false);
+                console.error(errorMessage);
             });
+    };
+
+    const handleModalClose = () => {
+        console.log("Close button clicked");
+        setModalVisible(false);
+        setScanResult('');
+
+        router.push('cardlink/prescriptionretrieve');
     };
 
     return (
@@ -57,7 +64,7 @@ const CardScanScreen = () => {
 
             <CardScanModal
                 visible={modalVisible}
-                onClose={() => setModalVisible(false)}
+                onClose={handleModalClose}
                 loading={loading}
                 scanResult={scanResult}
             />

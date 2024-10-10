@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, View, ActivityIndicator, StyleSheet, Text, Button } from 'react-native';
+import { Modal, View, ActivityIndicator, StyleSheet, Text, Button, TouchableOpacity } from 'react-native';
 
 const CardScanModal = ({ visible, onClose, loading, scanResult }) => {
     return (
@@ -9,38 +9,47 @@ const CardScanModal = ({ visible, onClose, loading, scanResult }) => {
             visible={visible}
             onRequestClose={onClose}
         >
-            <View style={styles.modalContainer}>
-                {loading ? (
-                    <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color="#0000ff" />
-                        <Text style={styles.loadingText}>Looking for card...</Text>
-                    </View>
-                ) : (
-                    <View style={styles.resultContainer}>
-                        <Text style={styles.scanResultText}>{scanResult}</Text>
-                        <Button title="Close" onPress={onClose} />
-                    </View>
-                )}
-            </View>
+            <TouchableOpacity
+                style={styles.modalOverlay}
+                activeOpacity={1}
+            >
+                <View style={styles.modalContainer}>
+                    {loading ? (
+                        <View style={styles.loadingContainer}>
+                            <ActivityIndicator size="large" color="#0000ff" />
+                            <Text style={styles.loadingText}>Looking for card...</Text>
+                        </View>
+                    ) : (
+                        <View style={styles.resultContainer}>
+                            <Text style={styles.scanResultText}>{scanResult}</Text>
+                            <Button title="Close" onPress={onClose} />
+                        </View>
+                    )}
+                </View>
+            </TouchableOpacity>
         </Modal>
     );
 };
 
 const styles = StyleSheet.create({
-    modalContainer: {
+    modalOverlay: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
-    loadingContainer: {
+    modalContainer: {
         justifyContent: 'center',
         alignItems: 'center',
         backgroundColor: 'white',
         padding: 20,
         borderRadius: 10,
-        elevation: 5,
         width: '80%',
+        elevation: 5,
+    },
+    loadingContainer: {
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     loadingText: {
         marginTop: 10,
@@ -50,11 +59,6 @@ const styles = StyleSheet.create({
     resultContainer: {
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'white',
-        padding: 20,
-        borderRadius: 10,
-        elevation: 5,
-        width: '80%',
     },
     scanResultText: {
         fontSize: 20,

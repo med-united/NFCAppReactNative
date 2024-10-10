@@ -120,6 +120,8 @@ public class CardCommandHandler {
 
                                 Log.d("registerEgk", json);
 
+                                CardCommandHandler.cardInsertionActivity.sendReadEgkDataToReactNative(json);
+
                             } catch (Exception e) {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
                                 //cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");

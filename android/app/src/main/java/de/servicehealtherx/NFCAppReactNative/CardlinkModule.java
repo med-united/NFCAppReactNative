@@ -8,6 +8,7 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.LifecycleEventListener;
 import com.facebook.react.bridge.ActivityEventListener;
+import android.util.Log;
 
 public class CardlinkModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
     private static final int NFC_REQUEST_CODE = 1;
@@ -20,13 +21,20 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
                 getReactApplicationContext().removeActivityEventListener(this);
 
                 if (resultCode == Activity.RESULT_OK && data != null) {
-                    String nfcTag = data.getStringExtra("nfcTag");
-                    if (scanPromise != null) {
-                        scanPromise.resolve(nfcTag);
+                    String egkData = data.getStringExtra("egkData");
+                    Log.d("CardlinkModule", egkData);
+                    if (egkData != null) {
+                        if (scanPromise != null) {
+                            scanPromise.resolve(egkData);
+                        }
+                    } else {
+                        if (scanPromise != null) {
+                            scanPromise.reject("NFC_ERROR", "No data received from CardInsertionActivity");
+                        }
                     }
                 } else {
                     if (scanPromise != null) {
-                        scanPromise.reject("NFC_ERROR", "NFC tag reading failed");
+                        scanPromise.reject("NFC_ERROR", "NFC tag reading failed or activity canceled");
                     }
                 }
                 scanPromise = null;
