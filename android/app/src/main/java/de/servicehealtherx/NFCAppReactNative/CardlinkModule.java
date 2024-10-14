@@ -49,7 +49,7 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
     public CardlinkModule(ReactApplicationContext reactContext) {
         super(reactContext);
         reactContext.addActivityEventListener(mActivityEventListener);
-        reactContext.addLifecycleEventListener(this);  // Add lifecycle listener
+        reactContext.addLifecycleEventListener(this);
     }
 
     @Override
@@ -59,6 +59,7 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
 
     @ReactMethod
     public void startCardInsertionActivity(Promise promise) {
+        Log.d("CardlinkModule", "startCardInsertionActivity called");
         Activity currentActivity = getCurrentActivity();
         if (currentActivity == null) {
             promise.reject("ACTIVITY_ERROR", "Current activity is null");
@@ -68,7 +69,19 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
         scanPromise = promise;
 
         Intent intent = new Intent(getReactApplicationContext(), CardInsertionActivity.class);
+        intent.putExtra("EXPLICIT_START", true);
         currentActivity.startActivityForResult(intent, NFC_REQUEST_CODE);
+    }
+
+    @ReactMethod
+    public void handleFirstSendAPDU(String payload, Promise promise) {
+        try {
+            Log.d("CardlinkModule", "Received Decoded Payload: " + payload);
+
+            promise.resolve("Payload received successfully");
+        } catch (Exception e) {
+            promise.reject("PAYLOAD_ERROR", e);
+        }
     }
 
     @Override
