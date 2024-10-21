@@ -9,6 +9,13 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import org.greenrobot.eventbus.EventBus;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import android.util.Base64;
+import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
+
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+import org.json.JSONObject;
 
 public class CardInsertionActivity extends AppCompatActivity {
 
@@ -74,6 +81,7 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void initializeEventBus() {
         EventBus eventBus = EventBus.getDefault();
+        eventBus.register(this);
         if (cardCommandHandler != null) {
             eventBus.register(cardCommandHandler);
         } else {
@@ -123,6 +131,37 @@ public class CardInsertionActivity extends AppCompatActivity {
         }
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onApduCommandEvent(ApduCommandEvent event) {
+        Log.d("CardInsertionActivity", "Received APDU Command Event: " + event.getApduBase64());
+        processApduCommand(event.getApduBase64());
+    }
+
+    public void processApduCommand(String apduBase64) {
+        try {
+            byte[] apduBytes = Base64.decode(apduBase64, Base64.DEFAULT);
+            Log.d("CardInsertionActivity", "Decoded APDU: " + bytesToHex(apduBytes));
+
+            IResponseApdu responseApdu = cardCommandHandler.sendCommand(apduBytes);
+
+            String responseBase64 = Base64.encodeToString(responseApdu.getBytes(), Base64.DEFAULT);
+            Log.d("CardInsertionActivity", "APDU Response: " + responseBase64);
+
+            //EventBus.getDefault().post(new ApduResponseEvent(responseBase64));
+
+        } catch (Exception e) {
+            Log.e("CardInsertionActivity", "Error processing APDU command", e);
+        }
+    }
+
+    private String bytesToHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder();
+        for (byte b : bytes) {
+            sb.append(String.format("%02X", b));
+        }
+        return sb.toString();
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
@@ -142,10 +181,9 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     public void sendReadEgkDataToReactNative(String jsonData) {
         Log.d("CardInsertionActivity", "Sending JSON data: " + jsonData);
-        Intent resultIntent = new Intent();
-        resultIntent.putExtra("egkData", jsonData);
-        setResult(RESULT_OK, resultIntent);
-        Log.d("CardInsertionActivity", "Activity finishing with result");
-        finish();
+
+        EventBus.getDefault().post(new EgkDataEvent(jsonData));
+        Log.d("CardInsertionActivity", "Data emitted to React Native");
     }
+
 }

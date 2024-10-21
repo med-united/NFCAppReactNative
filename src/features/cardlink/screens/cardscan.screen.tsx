@@ -35,13 +35,7 @@ const CardScanScreen = () => {
 
                         const decodedPayloadString = JSON.stringify(decodedPayload);
 
-                        CardlinkModule.handleFirstSendAPDU(decodedPayloadString)
-                            .then(() => {
-                                console.log("Payload sent to native module");
-                            })
-                            .catch((error) => {
-                                console.error("Error sending payload to native module:", error);
-                            });
+                        CardlinkModule.handleFirstSendAPDU(decodedPayloadString);
 
                     } catch (error) {
                         console.error('Error decoding sendAPDU payload:', error);
@@ -67,18 +61,13 @@ const CardScanScreen = () => {
 
         CardlinkModule.startCardInsertionActivity()
             .then((nfcTag) => {
-                setLoading(false);
-                console.log(`NFC Tag scanned: ${nfcTag}`);
-                setScanResult('NFC Tag scanned successfully!');
-
+                console.log(`EGK data scanned: ${nfcTag}`);
                 sendRegisterEGK(nfcTag);
             })
             .catch((error) => {
-                setLoading(false);
-                const errorMessage = `NFC scan failed: ${error.message}`;
-                setScanResult(errorMessage);
-                console.error(errorMessage);
+                console.error(`NFC scan failed: ${error.message}`);
             });
+
     };
 
     const sendRegisterEGK = (nfcTag) => {

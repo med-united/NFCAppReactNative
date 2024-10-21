@@ -10,45 +10,18 @@ import com.facebook.react.bridge.LifecycleEventListener;
 import com.facebook.react.bridge.ActivityEventListener;
 import android.util.Log;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
+import org.json.JSONObject;
+
 public class CardlinkModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
-    private static final int NFC_REQUEST_CODE = 1;
+
     private Promise scanPromise;
-
-    private final ActivityEventListener mActivityEventListener = new ActivityEventListener() {
-        @Override
-        public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
-            if (requestCode == NFC_REQUEST_CODE) {
-                getReactApplicationContext().removeActivityEventListener(this);
-
-                if (resultCode == Activity.RESULT_OK && data != null) {
-                    String egkData = data.getStringExtra("egkData");
-                    Log.d("CardlinkModule", egkData);
-                    if (egkData != null) {
-                        if (scanPromise != null) {
-                            scanPromise.resolve(egkData);
-                        }
-                    } else {
-                        if (scanPromise != null) {
-                            scanPromise.reject("NFC_ERROR", "No data received from CardInsertionActivity");
-                        }
-                    }
-                } else {
-                    if (scanPromise != null) {
-                        scanPromise.reject("NFC_ERROR", "NFC tag reading failed or activity canceled");
-                    }
-                }
-                scanPromise = null;
-            }
-        }
-
-        @Override
-        public void onNewIntent(Intent intent) {
-        }
-    };
 
     public CardlinkModule(ReactApplicationContext reactContext) {
         super(reactContext);
-        reactContext.addActivityEventListener(mActivityEventListener);
+        EventBus.getDefault().register(this);
         reactContext.addLifecycleEventListener(this);
     }
 
@@ -66,26 +39,32 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
             return;
         }
 
-        scanPromise = promise;
+        this.scanPromise = promise;
 
         Intent intent = new Intent(getReactApplicationContext(), CardInsertionActivity.class);
         intent.putExtra("EXPLICIT_START", true);
-        currentActivity.startActivityForResult(intent, NFC_REQUEST_CODE);
+        currentActivity.startActivityForResult(intent, 1);
     }
 
-    @ReactMethod
-    public void handleFirstSendAPDU(String payload, Promise promise) {
-        try {
-            Log.d("CardlinkModule", "Received Decoded Payload: " + payload);
-
-            promise.resolve("Payload received successfully");
-        } catch (Exception e) {
-            promise.reject("PAYLOAD_ERROR", e);
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEgkDataEvent(EgkDataEvent event) {
+        if (scanPromise != null) {
+            Log.d("CardlinkModule", "EgkDataEvent received: " + event.getEgkData());
+            scanPromise.resolve(event.getEgkData());
+            scanPromise = null;
         }
     }
 
-    @Override
-    public void onHostResume() {
+    @ReactMethod
+    public void handleFirstSendAPDU(String payload) {
+        try {
+            Log.d("CardlinkModule", "Received Decoded Payload: " + payload);
+            JSONObject jsonObject = new JSONObject(payload);
+            String apdu = jsonObject.getString("apdu");
+            EventBus.getDefault().post(new ApduCommandEvent(apdu));
+        } catch (Exception e) {
+            Log.d("CardlinkModule", "Exception: " + e.getMessage());
+        }
     }
 
     @Override
@@ -93,7 +72,11 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
     }
 
     @Override
+    public void onHostResume() {
+    }
+
+    @Override
     public void onHostDestroy() {
-        getReactApplicationContext().removeActivityEventListener(mActivityEventListener);
+        EventBus.getDefault().unregister(this);
     }
 }
