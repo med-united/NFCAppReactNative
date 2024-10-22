@@ -14,6 +14,8 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONObject;
+import com.facebook.react.bridge.ReactContextBaseJavaModule;
+import com.facebook.react.modules.core.DeviceEventManagerModule;
 
 public class CardlinkModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
 
@@ -39,21 +41,32 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
             return;
         }
 
-        this.scanPromise = promise;
-
         Intent intent = new Intent(getReactApplicationContext(), CardInsertionActivity.class);
         intent.putExtra("EXPLICIT_START", true);
         currentActivity.startActivityForResult(intent, 1);
     }
 
+    // Methods to send from NFC communication to Typescript
+
+    private void sendEventToReactNative(String eventName, String eventData) {
+        getReactApplicationContext()
+                .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+                .emit(eventName, eventData);
+    }
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEgkDataEvent(EgkDataEvent event) {
-        if (scanPromise != null) {
-            Log.d("CardlinkModule", "EgkDataEvent received: " + event.getEgkData());
-            scanPromise.resolve(event.getEgkData());
-            scanPromise = null;
-        }
+        Log.d("CardlinkModule", "EgkDataEvent received: " + event.getEgkData());
+        sendEventToReactNative("onEgkDataEvent", event.getEgkData());
     }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onApduResponseEvent(ApduResponseEvent event) {
+        Log.d("CardlinkModule", "ApduResponseEvent received: " + event.getResponseBase64());
+        sendEventToReactNative("onApduResponseEvent", event.getResponseBase64());
+    }
+
+    // Methods to send from Typescript to NFC communication
 
     @ReactMethod
     public void handleFirstSendAPDU(String payload) {

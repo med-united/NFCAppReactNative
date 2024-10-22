@@ -147,7 +147,8 @@ public class CardInsertionActivity extends AppCompatActivity {
             String responseBase64 = Base64.encodeToString(responseApdu.getBytes(), Base64.DEFAULT);
             Log.d("CardInsertionActivity", "APDU Response: " + responseBase64);
 
-            //EventBus.getDefault().post(new ApduResponseEvent(responseBase64));
+            EventBus.getDefault().post(new ApduResponseEvent(responseBase64));
+            Log.d("CardInsertionActivity", "Posted ApduResponseEvent");
 
         } catch (Exception e) {
             Log.e("CardInsertionActivity", "Error processing APDU command", e);

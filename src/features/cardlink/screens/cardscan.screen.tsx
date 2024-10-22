@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Button, Text, SafeAreaView, ScrollView, StyleSheet } from 'react-native';
+import { View, Button, Text, SafeAreaView, ScrollView, StyleSheet, DeviceEventEmitter } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { NativeModules } from 'react-native';
 import { CardScanModal } from '@features/cardlink/screens/cardscan.modal';
@@ -13,6 +13,8 @@ const CardScanScreen = () => {
     const route = useRoute();
     const router = useRouter();
     const { canNumber } = route.params || { canNumber: '' };
+    let correlationId = '';
+    let apduResponseCount = 0;
 
     const [loading, setLoading] = useState(false);
     const [scanResult, setScanResult] = useState('');
@@ -24,14 +26,17 @@ const CardScanScreen = () => {
     }, [canNumber]);
 
     useEffect(() => {
-        const messageHandler = (message) => {
+        const messageHandler = async (message) => {
             if (Array.isArray(message) && message.length > 0) {
                 const messageData = message[0];
 
-                if (messageData.type === 'sendAPDU') {
+                if (messageData.type === 'sendAPDU' && message.length === 3) {
                     try {
                         const decodedPayload = JSON.parse(atob(messageData.payload));
-                        console.log('Received sendAPDU message:', decodedPayload);
+                        console.log('Payload of sendAPDU message received:', decodedPayload);
+
+                        correlationId = message[2];
+                        console.log('correlationId', correlationId);
 
                         const decodedPayloadString = JSON.stringify(decodedPayload);
 
@@ -40,9 +45,8 @@ const CardScanScreen = () => {
                     } catch (error) {
                         console.error('Error decoding sendAPDU payload:', error);
                     }
-                } else {
-                    console.log('Unhandled message type:', messageData.type);
                 }
+
             } else {
                 console.log('Unexpected message format:', message);
             }
@@ -53,6 +57,30 @@ const CardScanScreen = () => {
             onMessage(() => {});
         };
     }, [onMessage]);
+
+    useEffect(() => {
+        const egkDataListener = DeviceEventEmitter.addListener('onEgkDataEvent', (data) => {
+            console.log('Received eGK data:', data);
+            sendRegisterEGK(data);
+        });
+
+        const apduResponseListener = DeviceEventEmitter.addListener('onApduResponseEvent', (response) => {
+            apduResponseCount += 1;
+            console.log('Received APDU response:', response);
+            sendApduResponse(response);
+
+            if (apduResponseCount === 2) {
+                setLoading(false);
+                setModalVisible(true);
+                setScanResult('Success');
+            }
+        });
+
+        return () => {
+            egkDataListener.remove();
+            apduResponseListener.remove();
+        };
+    }, []);
 
     const startNFCScan = () => {
         setLoading(true);
@@ -104,6 +132,28 @@ const CardScanScreen = () => {
         } else {
             console.warn('WebSocket is not connected or missing data. Cannot send message.');
             alert('WebSocket is not connected!');
+        }
+    };
+
+    const sendApduResponse = (response) => {
+        if (isConnected && cardSessionId && response && correlationId) {
+            const payload = {
+                response: response
+            };
+
+            const encodedPayload = btoa(JSON.stringify(payload));
+
+            const message = JSON.stringify([
+                {
+                    type: 'sendAPDUResponse',
+                    payload: encodedPayload
+                },
+                cardSessionId,
+                correlationId
+            ]);
+
+            console.log('Sending sendAPDUResponse message:', message);
+            sendMessage(message);
         }
     };
 
