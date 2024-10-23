@@ -92,4 +92,10 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
     public void onHostDestroy() {
         EventBus.getDefault().unregister(this);
     }
+
+    @ReactMethod
+    public void finishCardInsertionActivity() {
+        Log.d("CardlinkModule", "Posting FinishActivityEvent");
+        EventBus.getDefault().post(new FinishActivityEvent());
+    }
 }

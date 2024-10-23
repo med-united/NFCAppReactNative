@@ -187,4 +187,9 @@ public class CardInsertionActivity extends AppCompatActivity {
         Log.d("CardInsertionActivity", "Data emitted to React Native");
     }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onFinishActivityEvent(FinishActivityEvent event) {
+        Log.d("CardInsertionActivity", "Received finish FinishActivityEvent, finishing activity");
+        finish();
+    }
 }

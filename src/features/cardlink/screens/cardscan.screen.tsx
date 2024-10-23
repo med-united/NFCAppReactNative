@@ -21,6 +21,9 @@ const CardScanScreen = () => {
     const [modalVisible, setModalVisible] = useState(false);
     const { sendMessage, isConnected, cardSessionId, onMessage } = useWebSocketContext();
 
+    const [eRezeptTokens, setERezeptTokens] = useState(null);
+    const [eRezeptBundles, setERezeptBundles] = useState(null);
+
     useEffect(() => {
         console.log('Received CAN Number:', canNumber);
     }, [canNumber]);
@@ -45,6 +48,30 @@ const CardScanScreen = () => {
                     } catch (error) {
                         console.error('Error decoding sendAPDU payload:', error);
                     }
+                } else if (messageData.type === 'eRezeptTokensFromAVS' && message.length === 3) {
+                    try {
+                        const decodedPayload = JSON.parse(decodeBase64ToUTF8(messageData.payload));
+                        console.log('Payload of eRezeptTokensFromAVS message received:', decodedPayload);
+                        setERezeptTokens(decodedPayload.tokens);
+
+                    } catch (error) {
+                        console.error('Error decoding sendAPDU payload:', error);
+                    }
+                } else if (messageData.type === 'eRezeptBundlesFromAVS' && message.length === 3) {
+                    try {
+                        const decodedPayload = JSON.parse(decodeBase64ToUTF8(messageData.payload));
+                        console.log('Payload of eRezeptBundlesFromAVS message received:', decodedPayload);
+                        setERezeptBundles(decodedPayload.bundles);
+
+                        CardlinkModule.finishCardInsertionActivity();
+
+                        setLoading(false);
+                        setModalVisible(true);
+                        setScanResult('Success');
+
+                    } catch (error) {
+                        console.error('Error decoding eRezeptBundlesFromAVS payload:', error);
+                    }
                 }
 
             } else {
@@ -68,12 +95,6 @@ const CardScanScreen = () => {
             apduResponseCount += 1;
             console.log('Received APDU response:', response);
             sendApduResponse(response);
-
-            if (apduResponseCount === 2) {
-                setLoading(false);
-                setModalVisible(true);
-                setScanResult('Success');
-            }
         });
 
         return () => {
@@ -96,6 +117,11 @@ const CardScanScreen = () => {
                 console.error(`NFC scan failed: ${error.message}`);
             });
 
+    };
+
+    const decodeBase64ToUTF8 = (base64String) => {
+        const binaryString = atob(base64String);
+        return decodeURIComponent(escape(binaryString));
     };
 
     const sendRegisterEGK = (nfcTag) => {
@@ -137,6 +163,8 @@ const CardScanScreen = () => {
 
     const sendApduResponse = (response) => {
         if (isConnected && cardSessionId && response && correlationId) {
+            response = response.replace(/\n/g, '');
+
             const payload = {
                 response: response
             };
@@ -162,7 +190,13 @@ const CardScanScreen = () => {
         setModalVisible(false);
         setScanResult('');
 
-        router.push('cardlink/prescriptionretrieve');
+        router.push({
+            pathname: 'cardlink/prescriptionretrieve',
+            params: {
+                tokens: eRezeptTokens,
+                bundles: eRezeptBundles
+            }
+        });
     };
 
     return (
