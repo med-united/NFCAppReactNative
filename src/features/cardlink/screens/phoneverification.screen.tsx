@@ -29,8 +29,6 @@ const PhoneVerificationScreen = () => {
                     } catch (error) {
                         console.error("Error decoding payload:", error);
                     }
-                } else {
-                    console.log("Unhandled message type:", messageData.type);
                 }
             } else {
                 console.log("Unexpected message format:", message);

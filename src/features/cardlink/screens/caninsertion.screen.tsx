@@ -32,7 +32,10 @@ const CanInsertionScreen = () => {
     const handleSubmit = () => {
         const finalCanNumber = canNumber.join('');
         if (finalCanNumber.length === 6) {
-            router.push('cardlink/cardscan');
+            router.push({
+                pathname: 'cardlink/cardscan',
+                params: { canNumber: finalCanNumber },
+            });
         }
     };
 

@@ -1,0 +1,1 @@
+export { PrescriptionRetrieveScreen as default } from "@features/cardlink/screens"

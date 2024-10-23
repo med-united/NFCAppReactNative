@@ -18,6 +18,7 @@ const WebSocketConnectionScreen = () => {
     { label: 'wss://cardlink.service-health.de:8444/websocket/80276003650110006580-20230112', value: 'wss://cardlink.service-health.de:8444/websocket/80276003650110006580-20230112' },
     { label: 'wss://cardlink.service-health.de:8444/websocket/80276883580000040142-20201102', value: 'wss://cardlink.service-health.de:8444/websocket/80276883580000040142-20201102' },
     { label: 'ws://172.20.10.11:8766/websocket', value: 'ws://172.20.10.11:8766/websocket' },
+    { label: 'ws://192.168.68.116:8766/websocket', value: 'ws://192.168.68.116:8766/websocket' },
   ];
 
   const handleConfirm = () => {

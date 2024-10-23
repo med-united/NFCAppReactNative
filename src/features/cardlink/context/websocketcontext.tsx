@@ -79,7 +79,7 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     const onMessage = (handler: (message: any) => void) => {
-        messageHandlers.current.push(handler);  // Register the handler
+        messageHandlers.current.push(handler);
     };
 
     return (
