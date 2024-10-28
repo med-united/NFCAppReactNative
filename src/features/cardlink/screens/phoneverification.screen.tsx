@@ -132,6 +132,7 @@ const PhoneVerificationScreen = () => {
             value={smsCode}
             onChangeText={setSmsCode}
             keyboardType="numeric"
+            autoComplete="sms-otp"
         />
 
         {/* Error message display */}
