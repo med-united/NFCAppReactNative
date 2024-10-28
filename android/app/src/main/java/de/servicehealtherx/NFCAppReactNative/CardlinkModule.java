@@ -33,8 +33,8 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
     }
 
     @ReactMethod
-    public void startCardInsertionActivity(Promise promise) {
-        Log.d("CardlinkModule", "startCardInsertionActivity called");
+    public void startCardInsertionActivity(String canNumber, Promise promise) {
+        Log.d("CardlinkModule", "startCardInsertionActivity called with CAN number: " + canNumber);
         Activity currentActivity = getCurrentActivity();
         if (currentActivity == null) {
             promise.reject("ACTIVITY_ERROR", "Current activity is null");
@@ -42,6 +42,7 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
         }
 
         Intent intent = new Intent(getReactApplicationContext(), CardInsertionActivity.class);
+        intent.putExtra("CAN_NUMBER", canNumber);
         intent.putExtra("EXPLICIT_START", true);
         currentActivity.startActivityForResult(intent, 1);
     }

@@ -30,10 +30,13 @@ public class CardInsertionActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Log.d("CardInsertionActivity", "onCreate called");
 
+        String canNumber = getIntent().getStringExtra("CAN_NUMBER");
+        Log.d("CardInsertionActivity", "Received CAN number: " + canNumber);
+
         initializeNfcAdapter();
         initializeCardReader();
 
-        cardCommandHandler = new CardCommandHandler("634344", this);
+        cardCommandHandler = new CardCommandHandler(canNumber, this);
 
         if (nfcAdapter != null) {
             Intent intent = new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
