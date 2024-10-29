@@ -131,11 +131,10 @@ const PrescriptionRetrieveScreen = () => {
     };
 
     return (
-        <ScrollView style={styles.container}>
-
-            <Text style={styles.subtitle}>Prescriptions:</Text>
+        <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+            <Text style={styles.title}>E-Rezepte</Text>
             {loading ? (
-                <ActivityIndicator size="large" color="#0000ff" />
+                <ActivityIndicator size="large" color="#007bff" style={styles.loadingIndicator} />
             ) : parsedPrescriptions.length > 0 ? (
                 parsedPrescriptions.map((prescription, index) => (
                     <TouchableOpacity
@@ -146,12 +145,12 @@ const PrescriptionRetrieveScreen = () => {
                             params: { prescriptionId: prescription.id, bundles: JSON.stringify(parsedBundles) }
                         })}
                     >
-                        <Text>ID: {prescription.id}</Text>
-                        <Text>Access code: {prescription.accessCode}</Text>
+                        <Text style={styles.prescriptionId}>{prescription.id}</Text>
+                        <Text style={styles.prescriptionAccessCode}>{prescription.accessCode}</Text>
                     </TouchableOpacity>
                 ))
             ) : (
-                <Text>No prescriptions available.</Text>
+                <Text style={styles.noPrescriptionsText}>No prescriptions available.</Text>
             )}
         </ScrollView>
     );
@@ -160,35 +159,48 @@ const PrescriptionRetrieveScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f0f0f0',
+        backgroundColor: '#f9f9f9',
+    },
+    contentContainer: {
         padding: 16,
+        paddingBottom: 30,
     },
     title: {
-        fontSize: 24,
-        fontWeight: 'bold',
+        fontSize: 16,
+        fontWeight: '700',
         color: '#333',
         textAlign: 'center',
-        marginBottom: 16,
-    },
-    subtitle: {
-        fontSize: 18,
-        fontWeight: '600',
         marginBottom: 8,
-        marginTop: 16,
-        color: '#555',
     },
     item: {
         backgroundColor: '#fff',
-        padding: 10,
-        borderRadius: 8,
-        marginVertical: 5,
+        padding: 15,
+        borderRadius: 10,
+        marginVertical: 8,
         shadowColor: '#000',
-        shadowOpacity: 0.1,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.15,
         shadowRadius: 4,
-        elevation: 2,
+        elevation: 3,
     },
-    bundleId: {
-        fontWeight: 'bold',
+    prescriptionAccessCode: {
+        fontSize: 16,
+        color: 'gray',
+        marginVertical: 2,
+    },
+    prescriptionId: {
+        fontSize: 18,
+        fontWeight: '600',
+        color: '#333',
+    },
+    noPrescriptionsText: {
+        fontSize: 16,
+        color: '#888',
+        textAlign: 'center',
+        marginVertical: 20,
+    },
+    loadingIndicator: {
+        marginTop: 50,
     },
 });
 

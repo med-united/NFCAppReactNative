@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Modal } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Modal, Image, Dimensions } from 'react-native';
 import { useWebSocketContext } from '@features/cardlink/context';
 import { useRouter } from 'expo-router';
+import { Button } from '../../../shared/components';
 
 const PhoneVerificationScreen = () => {
     const [phoneNumber, setPhoneNumber] = useState('');
@@ -10,6 +11,7 @@ const PhoneVerificationScreen = () => {
     const { sendMessage, isConnected, cardSessionId, onMessage } = useWebSocketContext();
     const [isModalVisible, setModalVisible] = useState(false);
     const router = useRouter();
+    const screenWidth = Dimensions.get('window').width;
 
     useEffect(() => {
         const messageHandler = (message: any) => {
@@ -100,7 +102,20 @@ const PhoneVerificationScreen = () => {
         <View style={styles.container}>
         <Text style={styles.titleText}>SCHRITT 2</Text>
         <Text style={styles.subtitleTextBold}>Telefonische Verifizierung.</Text>
+
+        {/* Insert phone image */}
+        <Image
+            source={require('../../../assets/insert_phone.png')}
+            style={{
+                width: screenWidth * 0.9,
+                height: (screenWidth * 0.6) * (1000 / 1000),
+                marginBottom: 20,
+            }}
+            resizeMode="contain"
+        />
+
         <Text style={styles.subtitleText}>Bitte geben Sie Ihre Telefonnummer ein.</Text>
+
         <TextInput
             style={styles.input}
             placeholder="Telefonnummer"
@@ -109,13 +124,12 @@ const PhoneVerificationScreen = () => {
             keyboardType="phone-pad"
         />
 
-        <TouchableOpacity
-            style={styles.button}
-            onPress={handleSendRequestSMSCode}
-            disabled={!isConnected || !cardSessionId}
-        >
-        <Text style={styles.buttonText}>Bestätigungscode senden</Text>
-        </TouchableOpacity>
+        <Button
+          title="Bestätigungscode senden"
+          onPress={handleSendRequestSMSCode}
+          disabled={!isConnected || !cardSessionId}
+          icon="send"
+        />
 
         {/* Modal for entering SMS Code */}
         <Modal
@@ -126,7 +140,7 @@ const PhoneVerificationScreen = () => {
         >
         <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
-        <Text style={styles.modalTitle}>Geben Sie den empfangenen SMS-Code ein</Text>
+        <Text style={styles.modalTitle}>Bitte geben Sie den erhaltenen SMS-Bestätigungscode ein.</Text>
         <TextInput
             style={styles.input}
             placeholder="6-stelliger SMS Code"
@@ -142,19 +156,20 @@ const PhoneVerificationScreen = () => {
         ) : null}
 
         <View style={styles.buttonRow}>
-        <TouchableOpacity
-            style={[styles.button, styles.cancelButton]}
-            onPress={() => setModalVisible(false)}
-        >
-        <Text style={styles.buttonText}>Abbrechen</Text>
-        </TouchableOpacity>
 
-        <TouchableOpacity
-            style={[styles.button, styles.confirmButton]}
-            onPress={handleConfirmSMSCode}
-        >
-        <Text style={styles.buttonText}>Bestätigen</Text>
-        </TouchableOpacity>
+        <Button
+          title="Abbrechen"
+          onPress={() => setModalVisible(false)}
+          style={styles.cancelButton}
+          icon="cancel"
+        />
+
+        <Button
+          title="Bestätigen"
+          onPress={handleConfirmSMSCode}
+          style={styles.confirmButton}
+          icon="check"
+        />
 
         </View>
         </View>
@@ -171,48 +186,32 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     input: {
-        borderColor: '#000',
-        borderWidth: 1,
+        borderColor: 'gray',
+        borderWidth: 2,
         padding: 10,
-        width: '100%',
+        width: '85%',
         marginVertical: 10,
+        marginBottom: 20,
+        fontSize: 16,
     },
     titleText: {
-        fontSize: 24,
+        fontSize: 20,
         fontWeight: 'bold',
-        color: '#333',
         marginBottom: 10,
         textAlign: 'center',
     },
     subtitleText: {
         fontSize: 16,
-        color: '#666',
+        color: 'gray',
         textAlign: 'center',
-        marginBottom: 20,
+        marginBottom: 10,
     },
     subtitleTextBold: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#666',
+        color: 'gray',
         textAlign: 'center',
         marginBottom: 20,
-    },
-    button: {
-        backgroundColor: '#15A460',
-        paddingVertical: 5,
-        paddingHorizontal: 30,
-        borderRadius: 25,
-        shadowColor: '#000',
-        shadowOpacity: 0.1,
-        shadowOffset: { width: 0, height: 2 },
-        shadowRadius: 4,
-        elevation: 3,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 15,
-        fontWeight: '600',
-        textAlign: 'center',
     },
     modalContainer: {
         flex: 1,
@@ -228,8 +227,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     modalTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
+        fontSize: 18,
         marginBottom: 20,
     },
     buttonRow: {

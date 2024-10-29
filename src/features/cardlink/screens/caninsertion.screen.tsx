@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { Dimensions } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Image, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Button } from '../../../shared/components';
 
 const CanInsertionScreen = () => {
     const [canNumber, setCanNumber] = useState(['', '', '', '', '', '']);
@@ -79,9 +79,14 @@ const CanInsertionScreen = () => {
         ))}
         </View>
 
-        <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={canNumber.join('').length < 6}>
-        <Text style={styles.buttonText}>Weiter</Text>
-        </TouchableOpacity>
+        <Button
+          title="Weiter"
+          onPress={handleSubmit}
+          disabled={canNumber.join('').length < 6}
+          style={styles.button}
+          icon="arrow-right"
+        />
+
         </View>
     );
 };
@@ -90,13 +95,12 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         paddingHorizontal: 20,
-        paddingTop: 50,
+        padding: 20,
         alignItems: 'center',
     },
     titleText: {
-        fontSize: 24,
+        fontSize: 20,
         fontWeight: 'bold',
-        color: '#333',
         marginBottom: 10,
         textAlign: 'center',
     },
@@ -109,7 +113,7 @@ const styles = StyleSheet.create({
     subtitleTextBold: {
         fontSize: 16,
         fontWeight: 'bold',
-        color: '#666',
+        color: 'gray',
         textAlign: 'center',
         marginBottom: 20,
     },
@@ -128,18 +132,6 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         fontSize: 24,
         marginHorizontal: 5,
-    },
-    button: {
-        backgroundColor: '#15A460',
-        paddingVertical: 10,
-        paddingHorizontal: 30,
-        borderRadius: 25,
-        marginTop: 20,
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: '600',
     },
 });
 

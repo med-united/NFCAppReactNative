@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, View, ActivityIndicator, StyleSheet, Text, Button, TouchableOpacity } from 'react-native';
+import { Modal, View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { Button } from '../../../shared/components';
 
 const CardScanModal = ({ visible, onClose, loading, scanResult }) => {
     return (
@@ -17,12 +18,16 @@ const CardScanModal = ({ visible, onClose, loading, scanResult }) => {
                     {loading ? (
                         <View style={styles.loadingContainer}>
                             <ActivityIndicator size="large" color="#0000ff" />
-                            <Text style={styles.loadingText}>Looking for card...</Text>
+                            <Text style={styles.loadingText}>Kartenscan...</Text>
                         </View>
                     ) : (
                         <View style={styles.resultContainer}>
                             <Text style={styles.scanResultText}>{scanResult}</Text>
-                            <Button title="Schließen" onPress={onClose} />
+                            <Button
+                              title="Siehe Rezepte"
+                              onPress={onClose}
+                              icon='eye'
+                            />
                         </View>
                     )}
                 </View>
@@ -61,7 +66,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     scanResultText: {
-        fontSize: 20,
+        fontSize: 18,
         marginBottom: 20,
         color: '#000',
     },

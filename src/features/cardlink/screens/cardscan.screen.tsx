@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Button, Text, SafeAreaView, ScrollView, StyleSheet, DeviceEventEmitter } from 'react-native';
+import { View, Text, SafeAreaView, ScrollView, StyleSheet, DeviceEventEmitter, NativeModules, Image, Dimensions } from 'react-native';
 import { useRoute } from '@react-navigation/native';
-import { NativeModules } from 'react-native';
 import { CardScanModal } from '@features/cardlink/screens/cardscan.modal';
 import { useRouter } from 'expo-router';
 import { useWebSocketContext } from '@features/cardlink/context';
 import { v4 as uuidv4 } from 'uuid';
+import { Button } from '../../../shared/components';
 
 const { CardlinkModule } = NativeModules;
 
@@ -15,6 +15,7 @@ const CardScanScreen = () => {
     const { canNumber } = route.params || { canNumber: '' };
     let correlationId = '';
     let apduResponseCount = 0;
+    const screenWidth = Dimensions.get('window').width;
 
     const [loading, setLoading] = useState(false);
     const [scanResult, setScanResult] = useState('');
@@ -67,7 +68,7 @@ const CardScanScreen = () => {
 
                         setLoading(false);
                         setModalVisible(true);
-                        setScanResult('Success');
+                        setScanResult('Rezepte erfolgreich erhalten.');
 
                     } catch (error) {
                         console.error('Error decoding eRezeptBundlesFromAVS payload:', error);
@@ -206,12 +207,22 @@ const CardScanScreen = () => {
         <SafeAreaView style={{ flex: 1 }}>
             {!modalVisible && (
                 <ScrollView contentContainerStyle={styles.container}>
-                    <View style={{ alignItems: 'center' }}>
-                        <Text style={styles.titleText}>NFC Card Scanner</Text>
-                        <Text style={styles.subtitleText}>Your CAN number is: {canNumber}</Text>
-
+                    <View style={{ flex: 1, alignItems: 'center' }}>
+                        <Text style={styles.titleText}>SCHRITT 4</Text>
+                        <Text style={styles.subtitleTextBold}>NFC-Scan der Gesundheitskarte.</Text>
+                        <Text style={styles.subtitleText}>CAN-Nummer der Karte: {canNumber}</Text>
+                        {/* Card scan image */}
+                        <Image
+                            source={require('../../../assets/kartenverbindung_framed.png')}
+                            style={{
+                                width: screenWidth * 0.9,
+                                height: (screenWidth * 0.65) * (2534 / 1370),
+                                marginBottom: 20,
+                            }}
+                            resizeMode="contain"
+                        />
                         <View style={styles.buttonContainer}>
-                            <Button title="Start NFC Scan" onPress={startNFCScan} />
+                            <Button title="NFC-Scan starten" onPress={startNFCScan} icon='cellphone-nfc'/>
                         </View>
                     </View>
                 </ScrollView>
@@ -235,8 +246,19 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     titleText: {
-        fontSize: 24,
+        fontSize: 20,
         fontWeight: 'bold',
+        marginBottom: 10,
+    },
+    subtitleText: {
+        fontSize: 16,
+        color: 'gray',
+        marginBottom: 20,
+    },
+    subtitleTextBold: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: 'gray',
         marginBottom: 20,
     },
     buttonContainer: {

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 import 'react-native-get-random-values';
+import { StyleSheet } from 'react-native';
 import { v4 as uuidv4 } from 'uuid';
 
 interface WebSocketContextProps {
@@ -24,7 +25,7 @@ const WebSocketContext = createContext<WebSocketContextProps>({
 
 const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
     const [socket, setSocket] = useState<WebSocket | null>(null);
-    const [connectionMessage, setConnectionMessage] = useState('');
+    const [connectionMessage, setConnectionMessage] = useState<{ text: string; style: object }[]>([]);
     const [isConnected, setIsConnected] = useState(false);
     const [cardSessionId, setCardSessionId] = useState<string | null>(null);
 
@@ -39,7 +40,10 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
 
         ws.onopen = () => {
             console.log('WebSocket connection opened');
-            setConnectionMessage(`Verbunden mit ${url}`);
+            setConnectionMessage([
+                { text: 'Verbunden mit\n\n', style: styles.connectedToText },
+                { text: url, style: styles.webSocketUrlConnectedToText }
+            ]);
             setIsConnected(true);
             setSocket(ws);
 
@@ -57,17 +61,18 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
 
         ws.onerror = (e) => {
             console.error('WebSocket error:', e);
-            setConnectionMessage('Connection couldn’t be established.');
+            setConnectionMessage([{ text: 'Bei der Verbindung ist ein Fehler aufgetreten.', style: styles.errorText }]);
             setIsConnected(false);
             setSocket(null);
         };
 
         ws.onclose = (e) => {
             console.log('WebSocket connection closed:', e.reason);
-            setConnectionMessage('Verbindung geschlossen');
+            setConnectionMessage([{ text: 'Verbindung geschlossen.', style: styles.errorText }]);
             setIsConnected(false);
             setSocket(null);
         };
+
     };
 
     const sendMessage = (message: string) => {
@@ -88,6 +93,18 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
         </WebSocketContext.Provider>
     );
 };
+
+const styles = StyleSheet.create({
+    connectedToText: {
+        fontSize: 18,
+    },
+    webSocketUrlConnectedToText: {
+        fontSize: 16,
+    },
+    errorText: {
+        fontSize: 18,
+    },
+});
 
 const useWebSocketContext = () => {
     const context = useContext(WebSocketContext);

@@ -30,11 +30,13 @@ const PrescriptionDetailScreen = () => {
         <ScrollView style={styles.container}>
             {filteredBundles.map((bundle, index) => (
                 <View key={index} style={styles.bundleContainer}>
-                    <Text>Prescription ID: {bundle.prescriptionId}</Text>
+                    <Text style={styles.prescriptionIdText}>E-Rezept: {bundle.prescriptionId}</Text>
                     {bundle.medications.map((medication, medIndex) => (
                         <View key={medIndex} style={styles.medicationContainer}>
-                            <Text>Medication PZN: {medication.medicationPzn}</Text>
-                            <Text>Medication Name: {medication.medicationText}</Text>
+                            <Text style={styles.label}>PZN:</Text>
+                            <Text style={styles.medicationText}>{medication.medicationPzn}</Text>
+                            <Text style={styles.label}>Medikamente:</Text>
+                            <Text style={styles.medicationText}>{medication.medicationText}</Text>
                         </View>
                     ))}
                 </View>
@@ -46,21 +48,46 @@ const PrescriptionDetailScreen = () => {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 16,
+        backgroundColor: '#f5f5f5',
+        paddingHorizontal: 16,
+        paddingTop: 20,
     },
     bundleContainer: {
+        backgroundColor: '#ffffff',
+        padding: 16,
+        borderRadius: 12,
+        marginBottom: 12,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 4,
+        elevation: 3,
+    },
+    prescriptionIdText: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#333',
         marginBottom: 10,
-        padding: 10,
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 5,
     },
     medicationContainer: {
-        marginTop: 5,
-        padding: 5,
+        backgroundColor: '#f9fafb',
+        padding: 10,
+        borderRadius: 8,
+        marginTop: 10,
         borderWidth: 1,
-        borderColor: '#e0e0e0',
-        borderRadius: 5,
+        borderColor: '#ececec',
+    },
+    label: {
+        fontSize: 14,
+        fontWeight: '600',
+        color: '#555',
+        marginBottom: 2,
+    },
+    medicationText: {
+        fontSize: 16,
+        fontWeight: '400',
+        color: '#333',
+        marginBottom: 8,
     },
 });
 
