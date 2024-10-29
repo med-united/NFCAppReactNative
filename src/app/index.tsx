@@ -8,11 +8,11 @@ const HomeScreen = () => {
   return (
       <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.contentTop}>
-              <Text style={styles.titleText}>Would you like to redeem prescriptions from a health card?</Text>
+              <Text style={styles.titleText}>Sie möchten Rezepte mit der Gesundheitskarte einlösen?</Text>
             </View>
             <Link href="cardlink/websocketconnection" asChild>
               <TouchableOpacity style={styles.button}>
-                <Text style={styles.buttonText}>Prescription Redeem</Text>
+                <Text style={styles.buttonText}>Rezept einlösen</Text>
               </TouchableOpacity>
             </Link>
           </ScrollView>

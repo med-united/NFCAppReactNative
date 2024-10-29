@@ -182,6 +182,9 @@ const CardScanScreen = () => {
 
             console.log('Sending sendAPDUResponse message:', message);
             sendMessage(message);
+        } else {
+            console.warn('WebSocket is not connected or missing data. Cannot send message.');
+            alert('WebSocket is not connected!');
         }
     };
 

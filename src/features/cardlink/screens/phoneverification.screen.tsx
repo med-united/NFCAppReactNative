@@ -98,11 +98,12 @@ const PhoneVerificationScreen = () => {
 
     return (
         <View style={styles.container}>
-        <Text style={styles.titleText}>Step 2</Text>
-        <Text style={styles.subtitleText}>Phone verification. Please enter your phone number.</Text>
+        <Text style={styles.titleText}>SCHRITT 2</Text>
+        <Text style={styles.subtitleTextBold}>Telefonische Verifizierung.</Text>
+        <Text style={styles.subtitleText}>Bitte geben Sie Ihre Telefonnummer ein.</Text>
         <TextInput
             style={styles.input}
-            placeholder="Phone Number"
+            placeholder="Telefonnummer"
             value={phoneNumber}
             onChangeText={setPhoneNumber}
             keyboardType="phone-pad"
@@ -113,7 +114,7 @@ const PhoneVerificationScreen = () => {
             onPress={handleSendRequestSMSCode}
             disabled={!isConnected || !cardSessionId}
         >
-        <Text style={styles.buttonText}>Send Verification Code</Text>
+        <Text style={styles.buttonText}>Bestätigungscode senden</Text>
         </TouchableOpacity>
 
         {/* Modal for entering SMS Code */}
@@ -125,10 +126,10 @@ const PhoneVerificationScreen = () => {
         >
         <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
-        <Text style={styles.modalTitle}>Enter SMS Code</Text>
+        <Text style={styles.modalTitle}>Geben Sie den empfangenen SMS-Code ein</Text>
         <TextInput
             style={styles.input}
-            placeholder="SMS Code"
+            placeholder="6-stelliger SMS Code"
             value={smsCode}
             onChangeText={setSmsCode}
             keyboardType="numeric"
@@ -145,14 +146,14 @@ const PhoneVerificationScreen = () => {
             style={[styles.button, styles.cancelButton]}
             onPress={() => setModalVisible(false)}
         >
-        <Text style={styles.buttonText}>Cancel</Text>
+        <Text style={styles.buttonText}>Abbrechen</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
             style={[styles.button, styles.confirmButton]}
             onPress={handleConfirmSMSCode}
         >
-        <Text style={styles.buttonText}>Confirm</Text>
+        <Text style={styles.buttonText}>Bestätigen</Text>
         </TouchableOpacity>
 
         </View>
@@ -189,6 +190,13 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginBottom: 20,
     },
+    subtitleTextBold: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        color: '#666',
+        textAlign: 'center',
+        marginBottom: 20,
+    },
     button: {
         backgroundColor: '#15A460',
         paddingVertical: 5,
@@ -202,7 +210,7 @@ const styles = StyleSheet.create({
     },
     buttonText: {
         color: '#fff',
-        fontSize: 18,
+        fontSize: 15,
         fontWeight: '600',
         textAlign: 'center',
     },

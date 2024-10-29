@@ -1,11 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 
 const CanInsertionScreen = () => {
     const [canNumber, setCanNumber] = useState(['', '', '', '', '', '']);
     const inputs = useRef([]);
     const router = useRouter();
+    const screenWidth = Dimensions.get('window').width;
 
     const handleInputChange = (text, index) => {
         const newCanNumber = [...canNumber];
@@ -41,9 +43,21 @@ const CanInsertionScreen = () => {
 
     return (
         <View style={styles.container}>
-        <Text style={styles.titleText}>Step 3</Text>
-        <Text style={styles.subtitleText}>Enter CAN Number</Text>
-        <Text style={styles.subtitleText}>Please enter your 6-digit CAN number</Text>
+        <Text style={styles.titleText}>SCHRITT 3</Text>
+        <Text style={styles.subtitleTextBold}>CAN-Nummer eingeben.</Text>
+
+        {/* CAN number image */}
+        <Image
+            source={require('../../../assets/gesundheitskarte.png')}
+            style={{
+                width: screenWidth * 0.9,
+                height: (screenWidth * 0.75) * (495 / 741),
+                marginBottom: 20,
+            }}
+            resizeMode="contain"
+        />
+
+        <Text style={styles.subtitleText}>Bitte geben Sie Ihre 6-stellige CAN-Nummer ein.</Text>
 
         {/* CAN number input squares */}
         <View style={styles.inputContainer}>
@@ -66,7 +80,7 @@ const CanInsertionScreen = () => {
         </View>
 
         <TouchableOpacity style={styles.button} onPress={handleSubmit} disabled={canNumber.join('').length < 6}>
-        <Text style={styles.buttonText}>Continue</Text>
+        <Text style={styles.buttonText}>Weiter</Text>
         </TouchableOpacity>
         </View>
     );
@@ -88,6 +102,13 @@ const styles = StyleSheet.create({
     },
     subtitleText: {
         fontSize: 16,
+        color: '#666',
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    subtitleTextBold: {
+        fontSize: 16,
+        fontWeight: 'bold',
         color: '#666',
         textAlign: 'center',
         marginBottom: 20,

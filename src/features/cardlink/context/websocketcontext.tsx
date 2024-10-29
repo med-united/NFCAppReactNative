@@ -39,7 +39,7 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
 
         ws.onopen = () => {
             console.log('WebSocket connection opened');
-            setConnectionMessage(`Connected to ${url}`);
+            setConnectionMessage(`Verbunden mit ${url}`);
             setIsConnected(true);
             setSocket(ws);
 
@@ -64,7 +64,7 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
 
         ws.onclose = (e) => {
             console.log('WebSocket connection closed:', e.reason);
-            setConnectionMessage('Connection closed');
+            setConnectionMessage('Verbindung geschlossen');
             setIsConnected(false);
             setSocket(null);
         };

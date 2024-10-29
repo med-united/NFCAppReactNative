@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, Alert, TouchableWithoutFeedback } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Picker } from '@react-native-picker/picker';
 import { useWebSocketContext } from '@features/cardlink/context';
@@ -23,7 +23,7 @@ const WebSocketConnectionScreen = () => {
 
   const handleConfirm = () => {
     if (!selectedBroker) {
-      Alert.alert("Error", "Please select a WebSocket URL.");
+      Alert.alert("Fehler", "Bitte wählen Sie eine WebSocket-URL aus.");
       return;
     }
 
@@ -50,14 +50,14 @@ const WebSocketConnectionScreen = () => {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={{ flex: 1, paddingTop: 20, alignItems: 'center' }}>
-        <Text style={styles.titleText}>Step 1</Text>
-        <Text style={styles.subtitleText}>Choose a WebSocket URL to proceed.</Text>
+        <Text style={styles.titleText}>SCHRITT 1</Text>
+        <Text style={styles.subtitleTextBold}>Bitte wählen Sie eine WebSocket-URL aus.</Text>
 
         <TouchableOpacity
           style={styles.button}
           onPress={() => setModalVisible(true)}
         >
-          <Text style={styles.buttonText}>WebSocket URL Selection</Text>
+          <Text style={styles.buttonText}>WebSocket-URL-Auswahl</Text>
         </TouchableOpacity>
 
         {/* Modal for selecting websocket URL */}
@@ -67,27 +67,29 @@ const WebSocketConnectionScreen = () => {
           animationType="slide"
           onRequestClose={() => setModalVisible(false)}
         >
-          <View style={styles.modalContainer}>
-            <View style={styles.modalContent}>
-              <Text style={styles.modalTitle}>Select a WebSocket Connection:</Text>
+          <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
+            <View style={styles.modalContainer}>
+              <View style={styles.modalContent}>
+                <Text style={styles.modalTitle}>Wählen Sie eine WebSocket-Verbindung:</Text>
 
-              <Picker
-                selectedValue={selectedBroker}
-                style={styles.picker}
-                onValueChange={(itemValue) => setSelectedBroker(itemValue)}
-              >
-                {brokers.map((broker) => (
-                  <Picker.Item key={broker.value} label={broker.label} value={broker.value} />
-                ))}
-              </Picker>
+                <Picker
+                  selectedValue={selectedBroker}
+                  style={styles.picker}
+                  onValueChange={(itemValue) => setSelectedBroker(itemValue)}
+                >
+                  {brokers.map((broker) => (
+                    <Picker.Item key={broker.value} label={broker.label} value={broker.value} />
+                  ))}
+                </Picker>
 
-              <View style={styles.buttonContainer}>
-                <TouchableOpacity style={styles.modalButton} onPress={handleConfirm}>
-                  <Text style={styles.modalButtonText}>Confirm</Text>
-                </TouchableOpacity>
+                <View style={styles.buttonContainer}>
+                  <TouchableOpacity style={styles.modalButton} onPress={handleConfirm}>
+                    <Text style={styles.modalButtonText}>Bestätigen</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </View>
-          </View>
+          </TouchableWithoutFeedback>
         </Modal>
 
         {/* Loading Spinner Modal */}
@@ -99,7 +101,7 @@ const WebSocketConnectionScreen = () => {
         >
           <View style={styles.spinnerContainer}>
             <ActivityIndicator size="large" color="#0000ff" />
-            <Text style={styles.loadingText}>Connecting to WebSocket...</Text>
+            <Text style={styles.loadingText}>Herstellen einer Verbindung mit WebSocket...</Text>
           </View>
         </Modal>
 
@@ -143,7 +145,7 @@ const WebSocketConnectionScreen = () => {
                 style={styles.modalButton}
                 onPress={handleRetry}
               >
-                <Text style={styles.modalButtonText}>Retry</Text>
+                <Text style={styles.modalButtonText}>Wiederholen</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -168,8 +170,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     textAlign: 'center',
   },
-  subtitleText: {
+  subtitleTextBold: {
     fontSize: 16,
+    fontWeight: 'bold',
     color: '#666',
     textAlign: 'center',
     marginBottom: 20,

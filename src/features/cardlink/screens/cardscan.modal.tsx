@@ -22,7 +22,7 @@ const CardScanModal = ({ visible, onClose, loading, scanResult }) => {
                     ) : (
                         <View style={styles.resultContainer}>
                             <Text style={styles.scanResultText}>{scanResult}</Text>
-                            <Button title="Close" onPress={onClose} />
+                            <Button title="Schließen" onPress={onClose} />
                         </View>
                     )}
                 </View>
