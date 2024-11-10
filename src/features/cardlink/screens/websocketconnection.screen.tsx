@@ -1,269 +1,162 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Modal, StyleSheet, ScrollView, ActivityIndicator, Alert, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, Modal, StyleSheet, ScrollView, FlatList, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Picker } from '@react-native-picker/picker';
 import { useWebSocketContext } from '@features/cardlink/context';
 import { Button } from '../../../shared/components';
+import { Alert, Platform } from 'react-native';
 
 const WebSocketConnectionScreen = () => {
   const router = useRouter();
-  const { connect, connectionMessage, isConnected } = useWebSocketContext();
-  const [modalVisible, setModalVisible] = useState(false);
+  const { connect, connectionMessage, isConnected, setConnectionMessage } = useWebSocketContext();
   const [selectedBroker, setSelectedBroker] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [showConnectionResultModal, setShowConnectionResultModal] = useState(false);
   const [showErrorModal, setShowErrorModal] = useState(false);
+  const [dropdownVisible, setDropdownVisible] = useState(false)
 
   const brokers = [
     { label: 'wss://cardlink.service-health.de:8444/websocket/80276883662000004801-20220128', value: 'wss://cardlink.service-health.de:8444/websocket/80276883662000004801-20220128' },
     { label: 'wss://cardlink.service-health.de:8444/websocket/80276003650110006580-20230112', value: 'wss://cardlink.service-health.de:8444/websocket/80276003650110006580-20230112' },
     { label: 'wss://cardlink.service-health.de:8444/websocket/80276883580000040142-20201102', value: 'wss://cardlink.service-health.de:8444/websocket/80276883580000040142-20201102' },
+    { label: 'ws://192.168.68.109:8766/websocket', value: 'ws://192.168.68.109:8766/websocket' },
     { label: 'ws://172.20.10.11:8766/websocket', value: 'ws://172.20.10.11:8766/websocket' },
-    { label: 'ws://192.168.68.116:8766/websocket', value: 'ws://192.168.68.116:8766/websocket' },
-    { label: 'ws://192.168.68.113:8766/websocket', value: 'ws://192.168.68.113:8766/websocket' },
+    { label: 'testttt', value: 'testttt' },
   ];
-
-  const handleConfirm = () => {
-    if (!selectedBroker) {
-      Alert.alert("Fehler", "Bitte wählen Sie eine WebSocket-URL aus.");
-      return;
-    }
-
-    setModalVisible(false);
-    setIsLoading(true);
-    connect(selectedBroker);
-  };
 
   useEffect(() => {
     if (isConnected) {
-      setIsLoading(false);
-      setShowConnectionResultModal(true);
-    } else if (connectionMessage.length > 0) {
-      setIsLoading(false);
-      setShowErrorModal(true);
+      setShowErrorModal(false);
+      router.push('cardlink/phoneverification');
     }
-  }, [isConnected, connectionMessage]);
+  }, [isConnected, router]);
 
-  const handleRetry = () => {
-    setShowErrorModal(false);
-    setModalVisible(true);
+  const handleConfirm = async (value) => {
+    try {
+      console.log("Attempting to connect to:", value);
+      setDropdownVisible(false);
+      await connect(value);
+      console.log("Connection successful");
+    } catch (error) {
+      console.error("Connection failed:", error);
+  
+      Alert.alert(
+        "Verbindungsfehler",
+        "Bitte versuchen Sie es erneut.",
+        [
+          {
+            text: "Wiederholen",
+            onPress: () => setShowErrorModal(false)
+          }
+        ],
+        { cancelable: true }
+      );
+    }
   };
-
+  
   return (
+    <>
       <ScrollView contentContainerStyle={styles.container}>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text style={styles.titleText}>SCHRITT 1</Text>
           <Text style={styles.subtitleTextBold}>Bitte wählen Sie eine WebSocket-URL aus.</Text>
-
+  
           <Button
-            title="WebSocket-URL-Auswahl"
-            onPress={() => setModalVisible(true)}
+            title={`WebSocket-URL: ${selectedBroker || 'Auswählen'}`}
+            onPress={() => setDropdownVisible(true)}
             icon="connection"
           />
-
-          {/* Modal for selecting websocket URL */}
-          <Modal
-            transparent={true}
-            visible={modalVisible}
-            animationType="slide"
-            onRequestClose={() => setModalVisible(false)}
-          >
-            <TouchableWithoutFeedback onPress={() => setModalVisible(false)}>
-              <View style={styles.modalContainer}>
-                <View style={styles.modalContent}>
-                  <Text style={styles.modalTitle}>Wählen Sie eine WebSocket-Verbindung:</Text>
-
-                  <Picker
-                    selectedValue={selectedBroker}
-                    style={styles.picker}
-                    onValueChange={(itemValue) => setSelectedBroker(itemValue)}
-                  >
-                    {brokers.map((broker) => (
-                      <Picker.Item key={broker.value} label={broker.label} value={broker.value} />
-                    ))}
-                  </Picker>
-
-                  <View style={styles.buttonContainer}>
-                    <Button
-                      title="Bestätigen"
-                      onPress={handleConfirm}
-                      icon="check"
-                    />
-                  </View>
-                </View>
-              </View>
-            </TouchableWithoutFeedback>
-          </Modal>
-
-          {/* Loading Spinner Modal */}
-          <Modal
-            transparent={true}
-            visible={isLoading}
-            animationType="none"
-            onRequestClose={() => {}}
-          >
-            <View style={styles.spinnerContainer}>
-              <ActivityIndicator size="large" color="#0000ff" />
-              <Text style={styles.loadingText}>Herstellen einer Verbindung mit WebSocket...</Text>
-            </View>
-          </Modal>
-
-          {/* Connection Result Modal */}
-          <Modal
-            transparent={true}
-            visible={showConnectionResultModal}
-            animationType="slide"
-            onRequestClose={() => {
-              setShowConnectionResultModal(false);
-              router.push('cardlink/phoneverification');
-            }}
-          >
-            <View style={styles.resultContainer}>
-              <View style={styles.resultContent}>
-                <Text style={styles.spacing}>
-                            {connectionMessage.map((item, index) => (
-                                <Text key={index} style={item.style}>
-                                    {item.text}
-                                </Text>
-                            ))}
-                        </Text>
-                <Button
-                  title="OK"
-                  onPress={() => {
-                    setShowConnectionResultModal(false);
-                    router.push('cardlink/phoneverification');
-                  }}
-                />
-              </View>
-            </View>
-          </Modal>
-
-          {/* Connection Error Modal */}
-          <Modal
-            transparent={true}
-            visible={showErrorModal}
-            animationType="slide"
-            onRequestClose={() => setShowErrorModal(false)}
-          >
-            <View style={styles.errorContainer}>
-              <View style={styles.errorContent}>
-                <Text style={styles.spacing}>
-                    {Array.isArray(connectionMessage) && connectionMessage.length > 0 ? (
-                        connectionMessage.map((item, index) => (
-                            <Text key={index} style={item.style}>
-                                {item.text}
-                            </Text>
-                        ))
-                    ) : (
-                        <Text style={styles.errorText}>Keine Verbindung</Text>
-                    )}
-                </Text>
-                <Button
-                  title="Wiederholen"
-                  onPress={handleRetry}
-                  icon="refresh"
-                />
-              </View>
-            </View>
-          </Modal>
         </View>
       </ScrollView>
-    );
+  
+      {/*Modal for selecting websocket URL */}
+      <Modal
+        visible={dropdownVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setDropdownVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.dropdownContainer}>
+            <Text style={styles.modalTitle}>Wählen Sie eine WebSocket-Verbindung:</Text>
+            <FlatList
+              data={brokers}
+              keyExtractor={(item) => item.value}
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.optionItem}
+                  onPress={() => handleConfirm(item.value)}
+                >
+                  <Text style={styles.optionText}>{item.label}</Text>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </View>
+      </Modal>
+    </>
+  );  
 };
 
 const styles = StyleSheet.create({
-    container: {
-        flexGrow: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    titleText: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        marginBottom: 10,
-    },
-    subtitleTextBold: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: 'gray',
-        marginBottom: 20,
-    },
-    modalContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        alignItems: 'center',
-    },
-    modalTitle: {
-        fontSize: 18,
-        marginBottom: 5,
-        textAlign: 'left',
-        alignSelf: 'flex-start',
-        paddingHorizontal: 10,
-    },
-    modalContent: {
-        width: '85%',
-        padding: 20,
-        backgroundColor: 'white',
-        borderRadius: 10,
-        alignItems: 'center',
-    },
-    picker: {
-        width: '100%',
-        height: 50,
-        marginBottom: 20,
-    },
-    buttonContainer: {
-        width: '100%',
-        flexDirection: 'row',
-        justifyContent: 'flex-end',
-    },
-    spinnerContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    loadingText: {
-        marginTop: 20,
-        fontSize: 16,
-        color: '#fff',
-    },
-    resultContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    },
-    resultContent: {
-        width: '80%',
-        padding: 20,
-        backgroundColor: 'white',
-        borderRadius: 10,
-        alignItems: 'center',
-    },
-    spacing: {
-        marginBottom: 20,
-    },
-    errorContainer: {
-        flex: 1,
-        justifyContent: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        alignItems: 'center',
-    },
-    errorContent: {
-        width: '80%',
-        padding: 20,
-        backgroundColor: 'white',
-        borderRadius: 10,
-        alignItems: 'center',
-    },
-    errorTitle: {
-        fontSize: 18,
-        marginBottom: 10,
-        textAlign: 'center',
-    },
+  container: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  titleText: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  subtitleTextBold: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: 'gray',
+    marginBottom: 20,
+  },
+  modalOverlay: {
+  flex: 1,
+  backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  justifyContent: 'center',
+  alignItems: 'center',
+  zIndex: 10,
+},
+errorContainer: {
+  width: '80%',
+  backgroundColor: 'white',
+  padding: 20,
+  borderRadius: 10,
+  alignItems: 'center',
+},
+
+  dropdownContainer: {
+    width: '80%',
+    backgroundColor: 'white',
+    borderRadius: 10,
+    padding: 20,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 10,
+  },
+  optionItem: {
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
+  },
+  optionText: {
+    fontSize: 14,
+  },
+  notConnectedText: {
+    fontSize: 18,
+    color: 'red',
+    marginTop: 20,
+  },
+  errorText: {
+    fontSize: 18,
+    color: 'red',
+    marginBottom: 10,
+  },
 });
 
 export { WebSocketConnectionScreen };

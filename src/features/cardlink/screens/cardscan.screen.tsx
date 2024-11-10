@@ -109,7 +109,12 @@ const CardScanScreen = () => {
         setScanResult('');
         setModalVisible(true);
 
-        CardlinkModule.startCardInsertionActivity(canNumber)
+        console.log("canNumber");
+        console.log(canNumber);
+        console.log("cardSessionId");
+        console.log(cardSessionId);
+
+        CardlinkModule.startCardInsertionActivity(canNumber, cardSessionId)
             .then((nfcTag) => {
                 console.log(`EGK data scanned: ${nfcTag}`);
                 sendRegisterEGK(nfcTag);
