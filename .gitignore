@@ -41,3 +41,13 @@ yarn-error.*
 
 expo-env.d.ts
 # @end expo-cli
+
+# Carthage
+ios/Cartfile.resolved
+ios/Carthage/
+
+# Xcode workspace
+ios/NFCAppExpo.xcworkspace/
+
+# Xcode privacy file
+ios/NFCAppExpo/PrivacyInfo.xcprivacy
