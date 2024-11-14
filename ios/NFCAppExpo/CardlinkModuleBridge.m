@@ -6,13 +6,17 @@
 //
 
 #import <React/RCTBridgeModule.h>
+#import <React/RCTEventEmitter.h>
 
-@interface RCT_EXTERN_MODULE(CardlinkModule, NSObject)
+@interface RCT_EXTERN_MODULE(CardlinkModule, RCTEventEmitter)
 
 RCT_EXTERN_METHOD(startCardInsertionActivity:(NSString *)canNumber
                   cardSessionId:(NSString *)cardSessionId
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
 
-@end
+RCT_EXTERN_METHOD(handleFirstSendAPDU:(NSString *)payload)
 
+RCT_EXTERN_METHOD(finishCardInsertionActivity)
+
+@end

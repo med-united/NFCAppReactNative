@@ -94,6 +94,7 @@ public class NFCScannerController: ScannerController {
             let observer = NotificationCenter.default.addObserver(forName: .sendFirstSendAPDUCommandReceived, object: nil, queue: nil) { [weak self] notification in
                 guard let self = self else { return }
                 Task {
+                    print("first send apdu")
                     if let receivedObject = notification.object as? [String: Any], let payload = receivedObject["payload"] as? String {
                         self.receivedCommandFromFirstSendAPDU = payload
                     } else {

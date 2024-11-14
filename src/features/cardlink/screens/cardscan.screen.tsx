@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, SafeAreaView, ScrollView, StyleSheet, DeviceEventEmitter, NativeModules, Image, Dimensions } from 'react-native';
+import { View, Text, SafeAreaView, ScrollView, StyleSheet, DeviceEventEmitter, NativeModules, Image, Dimensions, Platform, NativeEventEmitter } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { CardScanModal } from '@features/cardlink/screens/cardscan.modal';
 import { useRouter } from 'expo-router';
@@ -24,6 +24,8 @@ const CardScanScreen = () => {
 
     const [eRezeptTokens, setERezeptTokens] = useState(null);
     const [eRezeptBundles, setERezeptBundles] = useState(null);
+
+    const eventEmitter = Platform.OS === 'ios' ? new NativeEventEmitter(CardlinkModule) : DeviceEventEmitter;
 
     useEffect(() => {
         console.log('Received CAN Number:', canNumber);
@@ -87,12 +89,12 @@ const CardScanScreen = () => {
     }, [onMessage]);
 
     useEffect(() => {
-        const egkDataListener = DeviceEventEmitter.addListener('onEgkDataEvent', (data) => {
+        const egkDataListener = eventEmitter.addListener('onEgkDataEvent', (data) => {
             console.log('Received eGK data:', data);
             sendRegisterEGK(data);
         });
 
-        const apduResponseListener = DeviceEventEmitter.addListener('onApduResponseEvent', (response) => {
+        const apduResponseListener = eventEmitter.addListener('onApduResponseEvent', (response) => {
             apduResponseCount += 1;
             console.log('Received APDU response:', response);
             sendApduResponse(response);
@@ -108,21 +110,24 @@ const CardScanScreen = () => {
         setLoading(true);
         setScanResult('');
         setModalVisible(true);
-
+    
         console.log("canNumber");
         console.log(canNumber);
         console.log("cardSessionId");
         console.log(cardSessionId);
-
-        CardlinkModule.startCardInsertionActivity(canNumber, cardSessionId)
-            .then((nfcTag) => {
+    
+        CardlinkModule.startCardInsertionActivity(canNumber, cardSessionId);
+            /*.then((nfcTag) => {
                 console.log(`EGK data scanned: ${nfcTag}`);
                 sendRegisterEGK(nfcTag);
             })
             .catch((error) => {
                 console.error(`NFC scan failed: ${error.message}`);
-            });
-
+            });*/
+    
+        return () => {
+            //egkDataListener.remove();
+        };
     };
 
     const decodeBase64ToUTF8 = (base64String) => {
