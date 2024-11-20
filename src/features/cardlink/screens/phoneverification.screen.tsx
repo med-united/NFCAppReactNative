@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Modal, Image, Dimensions } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { View, Text, TextInput, StyleSheet, Modal, Image, Dimensions, Platform, KeyboardAvoidingView, ScrollView, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native'; // useFocusEffect to retain input values on back navigation
 import { useWebSocketContext } from '@features/cardlink/context';
 import { useRouter } from 'expo-router';
 import { Button } from '../../../shared/components';
@@ -14,7 +15,7 @@ const PhoneVerificationScreen = () => {
     const screenWidth = Dimensions.get('window').width;
 
     useEffect(() => {
-        const messageHandler = (message: any) => {
+        const messageHandler = (message) => {
             if (Array.isArray(message) && message.length > 0) {
                 const messageData = message[0];
 
@@ -42,31 +43,41 @@ const PhoneVerificationScreen = () => {
         return () => {};
     }, [onMessage, router]);
 
+    useFocusEffect(
+        useCallback(() => {
+            return () => {
+                setPhoneNumber('');
+                setSmsCode('');
+                setErrorMessage('');
+            };
+        }, [])
+    );
+
     const handleSendRequestSMSCode = () => {
         console.log('isConnected:', isConnected);
         console.log('cardSessionId:', cardSessionId);
         if (isConnected && cardSessionId) {
-        const payload = {
-            senderId: 'cardlink',
-            textTemplate: 'Bitte geben Sie in der CardLink App folgenden Code ein: {0}',
-            phoneNumber: phoneNumber,
-            textReassignmentTemplate: 'Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.'
-        };
+            const payload = {
+                senderId: 'cardlink',
+                textTemplate: 'Bitte geben Sie in der CardLink App folgenden Code ein: {0}',
+                phoneNumber: phoneNumber,
+                textReassignmentTemplate: 'Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.'
+            };
 
-        const encodedPayload = btoa(JSON.stringify(payload));
+            const encodedPayload = btoa(JSON.stringify(payload));
 
-        const message = JSON.stringify([
-        {
-            type: 'requestSMSCode',
-            payload: encodedPayload
-        },
-        cardSessionId
-        ]);
+            const message = JSON.stringify([
+                {
+                    type: 'requestSMSCode',
+                    payload: encodedPayload
+                },
+                cardSessionId
+            ]);
 
-        console.log('Sending message:', message);
-        sendMessage(message);
+            console.log('Sending message:', message);
+            sendMessage(message);
 
-        setModalVisible(true);
+            setModalVisible(true);
         } else {
             console.warn('WebSocket is not connected. Cannot send message.');
             alert('WebSocket is not connected!');
@@ -82,11 +93,11 @@ const PhoneVerificationScreen = () => {
             const encodedConfirmPayload = btoa(JSON.stringify(confirmPayload));
 
             const message = JSON.stringify([
-            {
-                type: 'confirmSMSCode',
-                payload: encodedConfirmPayload
-            },
-            cardSessionId
+                {
+                    type: 'confirmSMSCode',
+                    payload: encodedConfirmPayload
+                },
+                cardSessionId
             ]);
 
             console.log('Sending confirmSMSCode message:', message);
@@ -99,100 +110,113 @@ const PhoneVerificationScreen = () => {
     };
 
     return (
-        <View style={styles.container}>
-        <Text style={styles.titleText}>SCHRITT 2</Text>
-        <Text style={styles.subtitleTextBold}>Telefonische Verifizierung.</Text>
-
-        {/* Insert phone image */}
-        <Image
-            source={require('../../../assets/insert_phone.png')}
-            style={{
-                width: screenWidth * 0.9,
-                height: (screenWidth * 0.6) * (1000 / 1000),
-                marginBottom: 20,
-            }}
-            resizeMode="contain"
-        />
-
-        <Text style={styles.subtitleText}>Bitte geben Sie Ihre Telefonnummer ein.</Text>
-
-        <TextInput
-            style={styles.input}
-            placeholder="Telefonnummer"
-            value={phoneNumber}
-            onChangeText={setPhoneNumber}
-            keyboardType="phone-pad"
-        />
-
-        <Button
-          title="Bestätigungscode senden"
-          onPress={handleSendRequestSMSCode}
-          disabled={!isConnected || !cardSessionId}
-          icon="send"
-        />
-
-        {/* Modal for entering SMS Code */}
-        <Modal
-            transparent={true}
-            animationType="slide"
-            visible={isModalVisible}
-            onRequestClose={() => setModalVisible(false)}
+        <KeyboardAvoidingView
+            style={styles.container}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-        <View style={styles.modalContainer}>
-        <View style={styles.modalContent}>
-        <Text style={styles.modalTitle}>Bitte geben Sie den erhaltenen SMS-Bestätigungscode ein.</Text>
-        <TextInput
-            style={styles.input}
-            placeholder="6-stelliger SMS Code"
-            value={smsCode}
-            onChangeText={setSmsCode}
-            keyboardType="numeric"
-            autoComplete="sms-otp"
-        />
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <ScrollView
+                    contentContainerStyle={styles.scrollContainer}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <Text style={styles.titleText}>SCHRITT 2</Text>
+                    <Text style={styles.subtitleTextBold}>Telefonische Verifizierung.</Text>
 
-        {/* Error message display */}
-        {errorMessage ? (
-            <Text style={styles.errorText}>{errorMessage}</Text>
-        ) : null}
+                    {/* Insert phone image */}
+                    <Image
+                        source={require('../../../assets/insert_phone.png')}
+                        style={{
+                            width: screenWidth * 0.9,
+                            height: (screenWidth * 0.6) * (1000 / 1000),
+                            marginBottom: 20,
+                        }}
+                        resizeMode="contain"
+                    />
 
-        <View style={styles.buttonRow}>
+                    <Text style={styles.subtitleText}>Bitte geben Sie Ihre Telefonnummer ein.</Text>
 
-        <Button
-          title="Abbrechen"
-          onPress={() => setModalVisible(false)}
-          style={styles.cancelButton}
-          icon="cancel"
-        />
+                    <TextInput
+                        style={styles.input}
+                        placeholder="Telefonnummer"
+                        value={phoneNumber}
+                        onChangeText={setPhoneNumber}
+                        keyboardType="phone-pad"
+                    />
 
-        <Button
-          title="Bestätigen"
-          onPress={handleConfirmSMSCode}
-          style={styles.confirmButton}
-          icon="check"
-        />
+                    <Button
+                        title="Bestätigungscode senden"
+                        onPress={handleSendRequestSMSCode}
+                        disabled={!isConnected || !cardSessionId}
+                        icon="send"
+                    />
 
-        </View>
-        </View>
-        </View>
-        </Modal>
-        </View>
+                    {/* Modal for entering SMS Code */}
+                    <Modal
+                        transparent={true}
+                        animationType="slide"
+                        visible={isModalVisible}
+                        onRequestClose={() => setModalVisible(false)}
+                    >
+                        <View style={styles.modalContainer}>
+                            <View style={styles.modalContent}>
+                                <Text style={styles.modalTitle}>Bitte geben Sie den erhaltenen SMS-Bestätigungscode ein.</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="6-stelliger SMS Code"
+                                    value={smsCode}
+                                    onChangeText={setSmsCode}
+                                    keyboardType="numeric"
+                                    autoComplete="sms-otp"
+                                />
+
+                                {/* Error message display */}
+                                {errorMessage ? (
+                                    <Text style={styles.errorText}>{errorMessage}</Text>
+                                ) : null}
+
+                                <View style={styles.buttonRow}>
+                                    <Button
+                                        title="Abbrechen"
+                                        onPress={() => setModalVisible(false)}
+                                        style={styles.cancelButton}
+                                        icon="cancel"
+                                    />
+
+                                    <Button
+                                        title="Bestätigen"
+                                        onPress={handleConfirmSMSCode}
+                                        style={styles.confirmButton}
+                                        icon="check"
+                                    />
+                                </View>
+                            </View>
+                        </View>
+                    </Modal>
+                </ScrollView>
+            </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
     );
 };
 
 const styles = StyleSheet.create({
     container: {
+        flex: 1,
+        backgroundColor: '#fff',
+    },
+    scrollContainer: {
         padding: 20,
         justifyContent: 'center',
         alignItems: 'center',
     },
     input: {
         borderColor: 'gray',
-        borderWidth: 2,
+        borderWidth: 1,
         padding: 10,
         width: '85%',
         marginVertical: 10,
         marginBottom: 20,
         fontSize: 16,
+        borderRadius: 8,
     },
     titleText: {
         fontSize: 20,
@@ -217,18 +241,20 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        padding: 20,
     },
     modalContent: {
-        width: '80%',
+        width: '100%',
         backgroundColor: '#fff',
         padding: 20,
-        borderRadius: 10,
+        borderRadius: 12,
         alignItems: 'center',
     },
     modalTitle: {
         fontSize: 18,
         marginBottom: 20,
+        textAlign: 'center',
     },
     buttonRow: {
         flexDirection: 'row',

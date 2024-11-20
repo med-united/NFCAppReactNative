@@ -5,22 +5,24 @@ import { v4 as uuidv4 } from 'uuid';
 
 interface WebSocketContextProps {
     socket: WebSocket | null;
-    connectionMessage: string;
+    connectionMessage: Array<{ text: string; style: object }>;
     isConnected: boolean;
     cardSessionId: string | null;
-    connect: (url: string) => void;
+    connect: (url: string) => Promise<void>;
     sendMessage: (message: string) => void;
     onMessage: (handler: (message: any) => void) => void;
+    setConnectionMessage: React.Dispatch<React.SetStateAction<{ text: string; style: object }[]>>;
 }
 
 const WebSocketContext = createContext<WebSocketContextProps>({
     socket: null,
-    connectionMessage: '',
+    connectionMessage: [],
     isConnected: false,
     cardSessionId: null,
-    connect: () => {},
+    connect: () => Promise.resolve(),
     sendMessage: () => {},
     onMessage: () => {},
+    setConnectionMessage: () => {}
 });
 
 const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
@@ -28,55 +30,58 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
     const [connectionMessage, setConnectionMessage] = useState<{ text: string; style: object }[]>([]);
     const [isConnected, setIsConnected] = useState(false);
     const [cardSessionId, setCardSessionId] = useState<string | null>(null);
-
     const messageHandlers = useRef<Array<(message: any) => void>>([]);
 
-    const connect = (url: string) => {
-        if (socket) {
-            socket.close();
-        }
+    const connect = useCallback((url: string) => {
+        return new Promise<void>((resolve, reject) => {
+            if (socket) {
+                socket.close();
+            }
+    
+            const ws = new WebSocket(url);
+    
+            ws.onopen = () => {
+                console.log('WebSocket connection opened');
+                setConnectionMessage([
+                    { text: 'Verbunden mit\n\n', style: styles.connectedToText },
+                    { text: url, style: styles.webSocketUrlConnectedToText }
+                ]);
+                setIsConnected(true);
+                setSocket(ws);
+                const newCardSessionId = uuidv4();
+                console.log('Generated cardSessionId:', newCardSessionId);
+                setCardSessionId(newCardSessionId);
+                resolve();
+            };
 
-        const ws = new WebSocket(url);
-
-        ws.onopen = () => {
-            console.log('WebSocket connection opened');
-            setConnectionMessage([
-                { text: 'Verbunden mit\n\n', style: styles.connectedToText },
-                { text: url, style: styles.webSocketUrlConnectedToText }
-            ]);
-            setIsConnected(true);
-            setSocket(ws);
-
-            const newCardSessionId = uuidv4();
-            console.log('Generated cardSessionId:', newCardSessionId);
-            setCardSessionId(newCardSessionId);
-        };
-
-        ws.onmessage = (e) => {
-            console.log('Message received:', e.data);
-            const message = JSON.parse(e.data);
-
-            messageHandlers.current.forEach(handler => handler(message));
-        };
-
-        ws.onerror = (e) => {
-            console.error('WebSocket error:', e);
-            setConnectionMessage([{ text: 'Bei der Verbindung ist ein Fehler aufgetreten.', style: styles.errorText }]);
-            setIsConnected(false);
-            setSocket(null);
-        };
-
-        ws.onclose = (e) => {
-            console.log('WebSocket connection closed:', e.reason);
-            setConnectionMessage([{ text: 'Verbindung geschlossen.', style: styles.errorText }]);
-            setIsConnected(false);
-            setSocket(null);
-        };
-
-    };
+            ws.onmessage = (e) => {
+                console.log('Message received:', e.data);
+                const message = JSON.parse(e.data);
+    
+                messageHandlers.current.forEach(handler => handler(message));
+            };
+    
+            ws.onerror = (e) => {
+                console.error('WebSocket error:', e);
+                setConnectionMessage([{ text: 'Bei der Verbindung ist ein Fehler aufgetreten.', style: styles.errorText }]);
+                setIsConnected(false);
+                setSocket(null);
+                reject(new Error('Connection failed'));
+            };
+    
+            ws.onclose = (e) => {
+                console.log('WebSocket connection closed:', e.reason);
+                setConnectionMessage([{ text: 'Verbindung geschlossen.', style: styles.errorText }]);
+                setIsConnected(false);
+                setSocket(null);
+                reject(new Error('Connection closed'));
+            };
+        });
+    }, [socket]);
 
     const sendMessage = (message: string) => {
         if (socket && isConnected) {
+            console.log("Sending message:", message);
             socket.send(message);
         } else {
             console.warn('WebSocket is not connected. Cannot send message.');
@@ -88,22 +93,25 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <WebSocketContext.Provider value={{ socket, connectionMessage, isConnected, cardSessionId, connect, sendMessage, onMessage }}>
+        <WebSocketContext.Provider value={{
+            socket,
+            connectionMessage,
+            isConnected,
+            cardSessionId,
+            connect,
+            sendMessage,
+            onMessage,
+            setConnectionMessage
+        }}>
             {children}
         </WebSocketContext.Provider>
     );
 };
 
 const styles = StyleSheet.create({
-    connectedToText: {
-        fontSize: 18,
-    },
-    webSocketUrlConnectedToText: {
-        fontSize: 16,
-    },
-    errorText: {
-        fontSize: 18,
-    },
+    connectedToText: { fontSize: 18, color: 'green' },
+    webSocketUrlConnectedToText: { fontSize: 16, color: 'blue' },
+    errorText: { fontSize: 18, color: 'red' },
 });
 
 const useWebSocketContext = () => {

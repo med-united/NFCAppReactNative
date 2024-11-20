@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { View, Text, TextInput, StyleSheet, Image, Dimensions } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Image, Dimensions, KeyboardAvoidingView, ScrollView, TouchableWithoutFeedback, Keyboard, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '../../../shared/components';
 
@@ -42,61 +42,71 @@ const CanInsertionScreen = () => {
     };
 
     return (
-        <View style={styles.container}>
-        <Text style={styles.titleText}>SCHRITT 3</Text>
-        <Text style={styles.subtitleTextBold}>CAN-Nummer eingeben.</Text>
+        <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <ScrollView
+                    contentContainerStyle={styles.container}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <Text style={styles.titleText}>SCHRITT 3</Text>
+                    <Text style={styles.subtitleTextBold}>CAN-Nummer eingeben.</Text>
 
-        {/* CAN number image */}
-        <Image
-            source={require('../../../assets/gesundheitskarte.png')}
-            style={{
-                width: screenWidth * 0.9,
-                height: (screenWidth * 0.75) * (495 / 741),
-                marginBottom: 20,
-            }}
-            resizeMode="contain"
-        />
+                    {/* CAN number image */}
+                    <Image
+                        source={require('../../../assets/gesundheitskarte.png')}
+                        style={{
+                            width: screenWidth * 0.9,
+                            height: (screenWidth * 0.75) * (495 / 741),
+                            marginBottom: 20,
+                        }}
+                        resizeMode="contain"
+                    />
 
-        <Text style={styles.subtitleText}>Bitte geben Sie Ihre 6-stellige CAN-Nummer ein.</Text>
+                    <Text style={styles.subtitleText}>Bitte geben Sie Ihre 6-stellige CAN-Nummer ein.</Text>
 
-        {/* CAN number input squares */}
-        <View style={styles.inputContainer}>
-        {canNumber.map((digit, index) => (
-            <TextInput
-                key={index}
-                ref={(input) => (inputs.current[index] = input)}
-                style={styles.input}
-                maxLength={1}
-                keyboardType="numeric"
-                value={digit}
-                onChangeText={(text) => handleInputChange(text, index)}
-                onKeyPress={({ nativeEvent }) => {
-                    if (nativeEvent.key === 'Backspace' && canNumber[index] === '') {
-                        handleInputChange('', index);
-                    }
-                }}
-            />
-        ))}
-        </View>
+                    {/* CAN number input squares */}
+                    <View style={styles.inputContainer}>
+                        {canNumber.map((digit, index) => (
+                            <TextInput
+                                key={index}
+                                ref={(input) => (inputs.current[index] = input)}
+                                style={styles.input}
+                                maxLength={1}
+                                keyboardType="numeric"
+                                value={digit}
+                                onChangeText={(text) => handleInputChange(text, index)}
+                                onKeyPress={({ nativeEvent }) => {
+                                    if (nativeEvent.key === 'Backspace' && canNumber[index] === '') {
+                                        handleInputChange('', index);
+                                    }
+                                }}
+                            />
+                        ))}
+                    </View>
 
-        <Button
-          title="Weiter"
-          onPress={handleSubmit}
-          disabled={canNumber.join('').length < 6}
-          style={styles.button}
-          icon="arrow-right"
-        />
-
-        </View>
+                    <Button
+                        title="Weiter"
+                        onPress={handleSubmit}
+                        disabled={canNumber.join('').length < 6}
+                        style={styles.button}
+                        icon="arrow-right"
+                    />
+                </ScrollView>
+            </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
     );
 };
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
+        flexGrow: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
         paddingHorizontal: 20,
         padding: 20,
-        alignItems: 'center',
     },
     titleText: {
         fontSize: 20,
@@ -132,6 +142,9 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         fontSize: 24,
         marginHorizontal: 5,
+    },
+    button: {
+        marginTop: 20,
     },
 });
 

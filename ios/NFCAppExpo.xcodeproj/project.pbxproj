@@ -3,36 +3,80 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
+		2E4074710AFB8534C320AA26 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DA1EF4CAFD08F5AAFFB19867 /* PrivacyInfo.xcprivacy */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
+		6A060F75673B417B9E210470 /* noop-file.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BED44176A142AFAB89F2FD /* noop-file.swift */; };
 		96905EF65AED1B983A6B3ABC /* libPods-NFCAppExpo.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 58EEBF8E8E6FB1BC6CAF49B5 /* libPods-NFCAppExpo.a */; };
 		B18059E884C0ABDD17F3DC3D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */; };
+		B53CEDDE2CDD32790097BB72 /* CarlinkModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEDDD2CDD32790097BB72 /* CarlinkModule.swift */; };
+		B53CEDE02CDD334B0097BB72 /* CardlinkModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = B53CEDDF2CDD334B0097BB72 /* CardlinkModuleBridge.m */; };
+		B53CEDE22CDD8E090097BB72 /* CardReaderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEDE12CDD8E090097BB72 /* CardReaderManager.swift */; };
+		B53CEDF52CE0300E0097BB72 /* NFCScannerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEDF42CE0300E0097BB72 /* NFCScannerController.swift */; };
+		B53CEDF72CE030360097BB72 /* ScannerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEDF62CE030360097BB72 /* ScannerController.swift */; };
+		B53CEDFA2CE030C70097BB72 /* CardReaderProviderApi in Frameworks */ = {isa = PBXBuildFile; productRef = B53CEDF92CE030C70097BB72 /* CardReaderProviderApi */; };
+		B53CEDFC2CE030C70097BB72 /* HealthCardAccess in Frameworks */ = {isa = PBXBuildFile; productRef = B53CEDFB2CE030C70097BB72 /* HealthCardAccess */; };
+		B53CEDFE2CE030C70097BB72 /* HealthCardControl in Frameworks */ = {isa = PBXBuildFile; productRef = B53CEDFD2CE030C70097BB72 /* HealthCardControl */; };
+		B53CEE002CE030C70097BB72 /* Helper in Frameworks */ = {isa = PBXBuildFile; productRef = B53CEDFF2CE030C70097BB72 /* Helper */; };
+		B53CEE022CE030C70097BB72 /* NFCCardReaderProvider in Frameworks */ = {isa = PBXBuildFile; productRef = B53CEE012CE030C70097BB72 /* NFCCardReaderProvider */; };
+		B53CEE042CE030FA0097BB72 /* ViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEE032CE030FA0097BB72 /* ViewState.swift */; };
+		B53CEE062CE031250097BB72 /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEE052CE031250097BB72 /* Message.swift */; };
+		B53CEE082CE0357C0097BB72 /* ScannerEnvironmentExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B53CEE072CE0357C0097BB72 /* ScannerEnvironmentExtensions.swift */; };
+		B53CEE092CE0368D0097BB72 /* GemCommonsKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B53CEDE32CDEBDD90097BB72 /* GemCommonsKit.xcframework */; };
+		B53CEE0A2CE0368D0097BB72 /* GemCommonsKit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B53CEDE32CDEBDD90097BB72 /* GemCommonsKit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B53CEE0C2CE0368E0097BB72 /* ObjCCommonsKit.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B53CEDE62CDEC8400097BB72 /* ObjCCommonsKit.xcframework */; };
+		B53CEE0D2CE0368E0097BB72 /* ObjCCommonsKit.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B53CEDE62CDEC8400097BB72 /* ObjCCommonsKit.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		6A060F75673B417B9E210470 /* noop-file.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06BED44176A142AFAB89F2FD /* noop-file.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		B53CEE0B2CE0368D0097BB72 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				B53CEE0A2CE0368D0097BB72 /* GemCommonsKit.xcframework in Embed Frameworks */,
+				B53CEE0D2CE0368E0097BB72 /* ObjCCommonsKit.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		06BED44176A142AFAB89F2FD /* noop-file.swift */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.swift; name = "noop-file.swift"; path = "NFCAppExpo/noop-file.swift"; sourceTree = "<group>"; };
 		13B07F961A680F5B00A75B9A /* NFCAppExpo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NFCAppExpo.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = NFCAppExpo/AppDelegate.h; sourceTree = "<group>"; };
 		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = NFCAppExpo/AppDelegate.mm; sourceTree = "<group>"; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = NFCAppExpo/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = NFCAppExpo/Info.plist; sourceTree = "<group>"; };
 		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = NFCAppExpo/main.m; sourceTree = "<group>"; };
+		3E3897DADD8F472A8D75ADA9 /* NFCAppExpo-Bridging-Header.h */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 4; includeInIndex = 0; lastKnownFileType = sourcecode.c.h; name = "NFCAppExpo-Bridging-Header.h"; path = "NFCAppExpo/NFCAppExpo-Bridging-Header.h"; sourceTree = "<group>"; };
 		58EEBF8E8E6FB1BC6CAF49B5 /* libPods-NFCAppExpo.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-NFCAppExpo.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		6C2E3173556A471DD304B334 /* Pods-NFCAppExpo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-NFCAppExpo.debug.xcconfig"; path = "Target Support Files/Pods-NFCAppExpo/Pods-NFCAppExpo.debug.xcconfig"; sourceTree = "<group>"; };
 		7A4D352CD337FB3A3BF06240 /* Pods-NFCAppExpo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-NFCAppExpo.release.xcconfig"; path = "Target Support Files/Pods-NFCAppExpo/Pods-NFCAppExpo.release.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = NFCAppExpo/SplashScreen.storyboard; sourceTree = "<group>"; };
+		B53CEDDD2CDD32790097BB72 /* CarlinkModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarlinkModule.swift; sourceTree = "<group>"; };
+		B53CEDDF2CDD334B0097BB72 /* CardlinkModuleBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CardlinkModuleBridge.m; path = NFCAppExpo/CardlinkModuleBridge.m; sourceTree = "<group>"; };
+		B53CEDE12CDD8E090097BB72 /* CardReaderManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardReaderManager.swift; sourceTree = "<group>"; };
+		B53CEDE32CDEBDD90097BB72 /* GemCommonsKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = GemCommonsKit.xcframework; path = Carthage/Build/GemCommonsKit.xcframework; sourceTree = "<group>"; };
+		B53CEDE62CDEC8400097BB72 /* ObjCCommonsKit.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = ObjCCommonsKit.xcframework; path = Carthage/Build/ObjCCommonsKit.xcframework; sourceTree = "<group>"; };
+		B53CEDF42CE0300E0097BB72 /* NFCScannerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCScannerController.swift; sourceTree = "<group>"; };
+		B53CEDF62CE030360097BB72 /* ScannerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerController.swift; sourceTree = "<group>"; };
+		B53CEE032CE030FA0097BB72 /* ViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewState.swift; sourceTree = "<group>"; };
+		B53CEE052CE031250097BB72 /* Message.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
+		B53CEE072CE0357C0097BB72 /* ScannerEnvironmentExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerEnvironmentExtensions.swift; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
+		DA1EF4CAFD08F5AAFFB19867 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = NFCAppExpo/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-NFCAppExpo/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		06BED44176A142AFAB89F2FD /* noop-file.swift */ = {isa = PBXFileReference; name = "noop-file.swift"; path = "NFCAppExpo/noop-file.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
-		3E3897DADD8F472A8D75ADA9 /* NFCAppExpo-Bridging-Header.h */ = {isa = PBXFileReference; name = "NFCAppExpo-Bridging-Header.h"; path = "NFCAppExpo/NFCAppExpo-Bridging-Header.h"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,6 +85,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				96905EF65AED1B983A6B3ABC /* libPods-NFCAppExpo.a in Frameworks */,
+				B53CEDFE2CE030C70097BB72 /* HealthCardControl in Frameworks */,
+				B53CEE022CE030C70097BB72 /* NFCCardReaderProvider in Frameworks */,
+				B53CEE0C2CE0368E0097BB72 /* ObjCCommonsKit.xcframework in Frameworks */,
+				B53CEDFC2CE030C70097BB72 /* HealthCardAccess in Frameworks */,
+				B53CEE092CE0368D0097BB72 /* GemCommonsKit.xcframework in Frameworks */,
+				B53CEE002CE030C70097BB72 /* Helper in Frameworks */,
+				B53CEDFA2CE030C70097BB72 /* CardReaderProviderApi in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -59,6 +110,15 @@
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
 				06BED44176A142AFAB89F2FD /* noop-file.swift */,
 				3E3897DADD8F472A8D75ADA9 /* NFCAppExpo-Bridging-Header.h */,
+				DA1EF4CAFD08F5AAFFB19867 /* PrivacyInfo.xcprivacy */,
+				B53CEDDD2CDD32790097BB72 /* CarlinkModule.swift */,
+				B53CEDDF2CDD334B0097BB72 /* CardlinkModuleBridge.m */,
+				B53CEDE12CDD8E090097BB72 /* CardReaderManager.swift */,
+				B53CEDF42CE0300E0097BB72 /* NFCScannerController.swift */,
+				B53CEDF62CE030360097BB72 /* ScannerController.swift */,
+				B53CEE032CE030FA0097BB72 /* ViewState.swift */,
+				B53CEE052CE031250097BB72 /* Message.swift */,
+				B53CEE072CE0357C0097BB72 /* ScannerEnvironmentExtensions.swift */,
 			);
 			name = NFCAppExpo;
 			sourceTree = "<group>";
@@ -75,6 +135,8 @@
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
+				B53CEDE62CDEC8400097BB72 /* ObjCCommonsKit.xcframework */,
+				B53CEDE32CDEBDD90097BB72 /* GemCommonsKit.xcframework */,
 			);
 			name = Libraries;
 			sourceTree = "<group>";
@@ -144,17 +206,27 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "NFCAppExpo" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
+				C4D881BC2891EB24115E55DE /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
+				F82E839247F45A6D6A2E9E0B /* [CP] Embed Pods Frameworks */,
+				B53CEE0B2CE0368D0097BB72 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = NFCAppExpo;
+			packageProductDependencies = (
+				B53CEDF92CE030C70097BB72 /* CardReaderProviderApi */,
+				B53CEDFB2CE030C70097BB72 /* HealthCardAccess */,
+				B53CEDFD2CE030C70097BB72 /* HealthCardControl */,
+				B53CEDFF2CE030C70097BB72 /* Helper */,
+				B53CEE012CE030C70097BB72 /* NFCCardReaderProvider */,
+			);
 			productName = NFCAppExpo;
 			productReference = 13B07F961A680F5B00A75B9A /* NFCAppExpo.app */;
 			productType = "com.apple.product-type.application";
@@ -181,6 +253,9 @@
 				Base,
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
+			packageReferences = (
+				B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */,
+			);
 			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -198,7 +273,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				A1C78FAC6A794069BC0F60F3 /* NFCAppExpo-Bridging-Header.h in Resources */,
+				2E4074710AFB8534C320AA26 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,18 +325,57 @@
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-NFCAppExpo/Pods-NFCAppExpo-resources.sh",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/EXConstants.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/EXUpdates/EXUpdates.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/ExpoConstants_privacy.bundle",
+				"${PODS_CONFIGURATION_BUILD_DIR}/ExpoFileSystem/ExpoFileSystem_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/RCTI18nStrings.bundle",
 			);
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXConstants.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXUpdates.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoConstants_privacy.bundle",
+				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ExpoFileSystem_privacy.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/RCTI18nStrings.bundle",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-NFCAppExpo/Pods-NFCAppExpo-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		C4D881BC2891EB24115E55DE /* [Expo] Configure project */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "[Expo] Configure project";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-NFCAppExpo/expo-configure-project.sh\"\n";
+		};
+		F82E839247F45A6D6A2E9E0B /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-NFCAppExpo/Pods-NFCAppExpo-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/hermes.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-NFCAppExpo/Pods-NFCAppExpo-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -273,8 +387,16 @@
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
+				B53CEE042CE030FA0097BB72 /* ViewState.swift in Sources */,
+				B53CEDF72CE030360097BB72 /* ScannerController.swift in Sources */,
+				B53CEDF52CE0300E0097BB72 /* NFCScannerController.swift in Sources */,
+				B53CEDE22CDD8E090097BB72 /* CardReaderManager.swift in Sources */,
+				B53CEE062CE031250097BB72 /* Message.swift in Sources */,
+				B53CEDE02CDD334B0097BB72 /* CardlinkModuleBridge.m in Sources */,
+				B53CEE082CE0357C0097BB72 /* ScannerEnvironmentExtensions.swift in Sources */,
 				B18059E884C0ABDD17F3DC3D /* ExpoModulesProvider.swift in Sources */,
 				6A060F75673B417B9E210470 /* noop-file.swift in Sources */,
+				B53CEDDE2CDD32790097BB72 /* CarlinkModule.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -287,29 +409,34 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = NFCAppExpo/NFCAppExpo.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YX6NS7XNPL;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"FB_SONARKIT_ENABLED=1",
 				);
 				INFOPLIST_FILE = NFCAppExpo/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "de.servicehealtherx.NFCAppReactNative";
-				PRODUCT_NAME = "NFCAppExpo";
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
+				PRODUCT_BUNDLE_IDENTIFIER = de.servicehealtherx.NFCAppReactNative;
+				PRODUCT_NAME = NFCAppExpo;
+				SWIFT_OBJC_BRIDGING_HEADER = "NFCAppExpo/NFCAppExpo-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
-				TARGETED_DEVICE_FAMILY = "1";
-				SWIFT_OBJC_BRIDGING_HEADER = NFCAppExpo/NFCAppExpo-Bridging-Header.h;
-				CODE_SIGN_ENTITLEMENTS = NFCAppExpo/NFCAppExpo.entitlements;
 			};
 			name = Debug;
 		};
@@ -319,23 +446,28 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = NFCAppExpo/NFCAppExpo.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = YX6NS7XNPL;
 				INFOPLIST_FILE = NFCAppExpo/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "de.servicehealtherx.NFCAppReactNative";
-				PRODUCT_NAME = "NFCAppExpo";
+				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
+				PRODUCT_BUNDLE_IDENTIFIER = de.servicehealtherx.NFCAppReactNative;
+				PRODUCT_NAME = NFCAppExpo;
+				SWIFT_OBJC_BRIDGING_HEADER = "NFCAppExpo/NFCAppExpo-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
-				TARGETED_DEVICE_FAMILY = "1";
-				SWIFT_OBJC_BRIDGING_HEADER = NFCAppExpo/NFCAppExpo-Bridging-Header.h;
-				CODE_SIGN_ENTITLEMENTS = NFCAppExpo/NFCAppExpo.entitlements;
 			};
 			name = Release;
 		};
@@ -343,6 +475,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CC = "";
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "libc++";
@@ -369,6 +502,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = NO;
+				CXX = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -386,12 +520,23 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
-				LD_RUNPATH_SEARCH_PATHS = "/usr/lib/swift $(inherited)";
-				LIBRARY_SEARCH_PATHS = "\"$(inherited)\"";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD = "";
+				LDPLUSPLUS = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					/usr/lib/swift,
+					"$(inherited)",
+				);
+				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				USE_HERMES = true;
 			};
 			name = Debug;
 		};
@@ -399,6 +544,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CC = "";
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
 				CLANG_CXX_LIBRARY = "libc++";
@@ -425,6 +571,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
 				COPY_PHASE_STRIP = YES;
+				CXX = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
@@ -435,11 +582,22 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.4;
-				LD_RUNPATH_SEARCH_PATHS = "/usr/lib/swift $(inherited)";
-				LIBRARY_SEARCH_PATHS = "\"$(inherited)\"";
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				LD = "";
+				LDPLUSPLUS = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					/usr/lib/swift,
+					"$(inherited)",
+				);
+				LIBRARY_SEARCH_PATHS = "$(SDKROOT)/usr/lib/swift\"$(inherited)\"";
 				MTL_ENABLE_DEBUG_INFO = NO;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					" ",
+				);
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				USE_HERMES = true;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -466,6 +624,45 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/gematik/ref-OpenHealthCardKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.10.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B53CEDF92CE030C70097BB72 /* CardReaderProviderApi */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */;
+			productName = CardReaderProviderApi;
+		};
+		B53CEDFB2CE030C70097BB72 /* HealthCardAccess */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */;
+			productName = HealthCardAccess;
+		};
+		B53CEDFD2CE030C70097BB72 /* HealthCardControl */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */;
+			productName = HealthCardControl;
+		};
+		B53CEDFF2CE030C70097BB72 /* Helper */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */;
+			productName = Helper;
+		};
+		B53CEE012CE030C70097BB72 /* NFCCardReaderProvider */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B53CEDF82CE030C70097BB72 /* XCRemoteSwiftPackageReference "ref-OpenHealthCardKit" */;
+			productName = NFCCardReaderProvider;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 83CBB9F71A601CBA00E9B192 /* Project object */;
 }
