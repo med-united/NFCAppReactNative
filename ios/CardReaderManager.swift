@@ -16,21 +16,21 @@ import NFCCardReaderProvider
 import CoreNFC
 
 public class CardReaderManager {
+  
+  private let nfcScannerController: NFCScannerController
+  
+  public init() {
+    self.nfcScannerController = NFCScannerController()
+  }
+  
+  public func scanCard(canNumber: String, cardSessionId: String) async throws -> Data {
+    let cardData = await nfcScannerController.readEgkData(can: canNumber, cardSessionId: cardSessionId)
     
-    private let nfcScannerController: NFCScannerController
-    
-    public init() {
-        self.nfcScannerController = NFCScannerController()
+    guard let cardData = cardData else {
+      throw NFCHealthCardSessionError.couldNotInitializeSession
     }
     
-    public func scanCard(canNumber: String, cardSessionId: String) async throws -> Data {
-        let cardData = await nfcScannerController.readEgkData(can: canNumber, cardSessionId: cardSessionId)
-        
-        guard let cardData = cardData else {
-            throw NFCHealthCardSessionError.couldNotInitializeSession
-        }
-        
-        return cardData
-    }
+    return cardData
+  }
 }
 
