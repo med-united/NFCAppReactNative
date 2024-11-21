@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, TextInput, StyleSheet, Modal, Image, Dimensions, Alert, Platform, KeyboardAvoidingView, ScrollView, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Modal, Image, Dimensions, Alert, TouchableWithoutFeedback, Keyboard } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useWebSocketContext } from '@features/cardlink/context';
 import { useRouter } from 'expo-router';
 import { Button } from '../../../shared/components';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const PhoneVerificationScreen = () => {
     const [phoneNumber, setPhoneNumber] = useState('');
@@ -27,7 +28,7 @@ const PhoneVerificationScreen = () => {
                         if (decodedPayload.result === 'SUCCESS') {
                             router.push('cardlink/caninsertion');
                         } else {
-                            setErrorMessage("The code you entered is incorrect. Please try again.");
+                            setErrorMessage("Der von Ihnen eingegebene Bestätigungscode ist falsch. Bitte versuchen Sie es erneut.");
                         }
                     } catch (error) {
                         console.error("Error decoding payload:", error);
@@ -118,18 +119,18 @@ const PhoneVerificationScreen = () => {
         sendMessage(message);
     
         setErrorMessage('');
-    };    
+    };
 
     return (
-        <KeyboardAvoidingView
+        <KeyboardAwareScrollView
             style={styles.container}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            contentContainerStyle={styles.scrollContainer}
+            keyboardShouldPersistTaps="handled"
+            enableOnAndroid={true}
+            extraHeight={150}
         >
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                <ScrollView
-                    contentContainerStyle={styles.scrollContainer}
-                    keyboardShouldPersistTaps="handled"
-                >
+                <View style={styles.content}>
                     <Text style={styles.titleText}>SCHRITT 2</Text>
                     <Text style={styles.subtitleTextBold}>Telefonische Verifizierung.</Text>
 
@@ -146,13 +147,15 @@ const PhoneVerificationScreen = () => {
 
                     <Text style={styles.subtitleText}>Bitte geben Sie Ihre Telefonnummer ein.</Text>
 
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Telefonnummer"
-                        value={phoneNumber}
-                        onChangeText={setPhoneNumber}
-                        keyboardType="phone-pad"
-                    />
+                    <View style={styles.inputContainer}>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Telefonnummer"
+                            value={phoneNumber}
+                            onChangeText={setPhoneNumber}
+                            keyboardType="phone-pad"
+                        />
+                    </View>
 
                     <Button
                         title="Bestätigungscode senden"
@@ -203,9 +206,9 @@ const PhoneVerificationScreen = () => {
                             </View>
                         </View>
                     </Modal>
-                </ScrollView>
+                </View>
             </TouchableWithoutFeedback>
-        </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
     );
 };
 
@@ -219,11 +222,19 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    content: {
+        width: '100%',
+        alignItems: 'center',
+    },
+    inputContainer: {
+        width: '85%',
+        alignItems: 'center',
+    },
     input: {
         borderColor: 'gray',
         borderWidth: 1,
         padding: 10,
-        width: '85%',
+        width: '100%',
         marginVertical: 10,
         marginBottom: 20,
         fontSize: 16,
