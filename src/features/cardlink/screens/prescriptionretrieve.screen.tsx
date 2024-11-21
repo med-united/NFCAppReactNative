@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Button, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Button, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { parseString } from 'react-native-xml2js';
+import { MaterialCommunityIcons } from '@expo/vector-icons'; 
 
 const PrescriptionRetrieveScreen = () => {
     const route = useRoute();
@@ -12,6 +13,7 @@ const PrescriptionRetrieveScreen = () => {
     const [parsedPrescriptions, setParsedPrescriptions] = useState([]);
     const [parsedBundles, setParsedBundles] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [selectedPrescriptions, setSelectedPrescriptions] = useState([]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -28,6 +30,47 @@ const PrescriptionRetrieveScreen = () => {
         fetchData();
     }, [tokens, bundles]);
 
+    const toggleSelectPrescription = (prescriptionId) => {
+        setSelectedPrescriptions((prevSelected) => {
+            if (prevSelected.includes(prescriptionId)) {
+                return prevSelected.filter((id) => id !== prescriptionId);
+            } else {
+                return [...prevSelected, prescriptionId];
+            }
+        });
+    };
+
+    const redeemPrescriptions = () => {
+        const message =
+            selectedPrescriptions.length === 1
+                ? 'Ein Rezept erfolgreich eingelöst.'
+                : `${selectedPrescriptions.length} Rezepte erfolgreich eingelöst.`;
+    
+        Alert.alert(
+            'Rezepte einlösen',
+            message,
+            [
+                {
+                    text: 'OK',
+                    onPress: () => {
+                        const remainingPrescriptions = parsedPrescriptions.filter(
+                            (prescription) => !selectedPrescriptions.includes(prescription.id)
+                        );
+                        setParsedPrescriptions(remainingPrescriptions);
+                        setSelectedPrescriptions([]);
+                    },
+                },
+            ]
+        );
+    };    
+
+    const navigateToDetails = (prescriptionId) => {
+        router.push({
+            pathname: 'cardlink/prescriptiondetail',
+            params: { prescriptionId, bundles: JSON.stringify(parsedBundles) },
+        });
+    };
+    
     const parseTokens = (tokensXml) => {
         return new Promise((resolve) => {
             parseString(tokensXml, (err, result) => {
@@ -137,20 +180,51 @@ const PrescriptionRetrieveScreen = () => {
                 <ActivityIndicator size="large" color="#007bff" style={styles.loadingIndicator} />
             ) : parsedPrescriptions.length > 0 ? (
                 parsedPrescriptions.map((prescription, index) => (
-                    <TouchableOpacity
-                        key={index}
-                        style={styles.item}
-                        onPress={() => router.push({
-                            pathname: 'cardlink/prescriptiondetail',
-                            params: { prescriptionId: prescription.id, bundles: JSON.stringify(parsedBundles) }
-                        })}
-                    >
-                        <Text style={styles.prescriptionId}>{prescription.id}</Text>
-                        <Text style={styles.prescriptionAccessCode}>{prescription.accessCode}</Text>
-                    </TouchableOpacity>
+                    <View key={index} style={styles.item}>
+                        <View style={styles.prescriptionContainer}>
+                            {/* Checkbox */}
+                            <TouchableOpacity
+                                onPress={() => toggleSelectPrescription(prescription.id)}
+                                style={[
+                                    styles.checkbox,
+                                    selectedPrescriptions.includes(prescription.id) && styles.checkboxChecked,
+                                ]}
+                            >
+                                {selectedPrescriptions.includes(prescription.id) && (
+                                    <Text style={styles.checkmark}>✓</Text>
+                                )}
+                            </TouchableOpacity>
+
+                            <View style={styles.prescriptionTextContainer}>
+                                <Text style={styles.prescriptionId}>{prescription.id}</Text>
+                                <Text style={styles.prescriptionAccessCode}>{prescription.accessCode}</Text>
+
+                                {/* Icon Button */}
+                                <TouchableOpacity
+                                    onPress={() => navigateToDetails(prescription.id)}
+                                    style={styles.infoButton}
+                                >
+                                    <MaterialCommunityIcons
+                                        name="information"
+                                        size={24}
+                                        color="#15A460"
+                                    />
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                    </View>
                 ))
             ) : (
-                <Text style={styles.noPrescriptionsText}>No prescriptions available.</Text>
+                <Text style={styles.noPrescriptionsText}>Keine Rezepte verfügbar.</Text>
+            )}
+
+            {selectedPrescriptions.length > 0 && (
+                <TouchableOpacity
+                    style={styles.redeemButton}
+                    onPress={redeemPrescriptions}
+                >
+                    <Text style={styles.redeemButtonText}>Einlösen</Text>
+                </TouchableOpacity>
             )}
         </ScrollView>
     );
@@ -182,22 +256,67 @@ const styles = StyleSheet.create({
         shadowOpacity: 0.15,
         shadowRadius: 4,
         elevation: 3,
+        position: 'relative',
     },
-    prescriptionAccessCode: {
-        fontSize: 16,
-        color: 'gray',
-        marginVertical: 2,
+    prescriptionContainer: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+    },
+    checkbox: {
+        position: 'absolute',
+        top: 1,
+        left: 0,
+        width: 30,
+        height: 30,
+        borderWidth: 2,
+        borderRadius: 6,
+        borderColor: '#15A460',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    checkboxChecked: {
+        backgroundColor: '#15A460',
+    },
+    checkmark: {
+        color: '#fff',
+        fontSize: 18,
+    },
+    prescriptionTextContainer: {
+        flex: 1,
+        marginLeft: 40,
     },
     prescriptionId: {
         fontSize: 18,
         fontWeight: '600',
         color: '#333',
     },
+    prescriptionAccessCode: {
+        fontSize: 16,
+        color: 'gray',
+        marginVertical: 2,
+    },
+    infoButton: {
+        alignSelf: 'flex-end',
+        marginTop: 0,
+    },
     noPrescriptionsText: {
         fontSize: 16,
         color: '#888',
         textAlign: 'center',
         marginVertical: 20,
+    },
+    redeemButton: {
+        backgroundColor: '#15A460',
+        padding: 15,
+        borderRadius: 10,
+        marginTop: 20,
+        marginHorizontal: 50,
+        alignItems: 'center',
+    },
+    redeemButtonText: {
+        fontSize: 18,
+        color: '#fff',
+        fontWeight: '600',
     },
     loadingIndicator: {
         marginTop: 50,
