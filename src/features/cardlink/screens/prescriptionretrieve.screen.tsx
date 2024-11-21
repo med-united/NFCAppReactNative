@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { parseString } from 'react-native-xml2js';
@@ -178,7 +178,7 @@ const PrescriptionRetrieveScreen = () => {
         <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
             <Text style={styles.title}>E-Rezepte</Text>
             {loading ? (
-                <ActivityIndicator size="large" color="#007bff" style={styles.loadingIndicator} />
+                <ActivityIndicator size="large" color="#15A460" style={styles.loadingIndicator} />
             ) : parsedPrescriptions.length > 0 ? (
                 parsedPrescriptions.map((prescription, index) => (
                     <View key={index} style={styles.item}>
