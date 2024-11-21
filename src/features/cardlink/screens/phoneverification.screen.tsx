@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, TextInput, StyleSheet, Modal, Image, Dimensions, Platform, KeyboardAvoidingView, ScrollView, TouchableWithoutFeedback, Keyboard } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native'; // useFocusEffect to retain input values on back navigation
+import { View, Text, TextInput, StyleSheet, Modal, Image, Dimensions, Alert, Platform, KeyboardAvoidingView, ScrollView, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import { useWebSocketContext } from '@features/cardlink/context';
 import { useRouter } from 'expo-router';
 import { Button } from '../../../shared/components';
@@ -54,6 +54,11 @@ const PhoneVerificationScreen = () => {
     );
 
     const handleSendRequestSMSCode = () => {
+        if (!phoneNumber.trim()) {
+            Alert.alert('Warnung', 'Bitte geben Sie Ihre Telefonnummer ein, um fortzufahren.');
+            return;
+        }
+
         console.log('isConnected:', isConnected);
         console.log('cardSessionId:', cardSessionId);
         if (isConnected && cardSessionId) {
@@ -80,34 +85,40 @@ const PhoneVerificationScreen = () => {
             setModalVisible(true);
         } else {
             console.warn('WebSocket is not connected. Cannot send message.');
-            alert('WebSocket is not connected!');
+            Alert.alert('Fehler', 'WebSocket is not connected!');
         }
     };
 
     const handleConfirmSMSCode = () => {
-        if (smsCode.trim()) {
-            const confirmPayload = {
-                smsCode: smsCode
-            };
-
-            const encodedConfirmPayload = btoa(JSON.stringify(confirmPayload));
-
-            const message = JSON.stringify([
-                {
-                    type: 'confirmSMSCode',
-                    payload: encodedConfirmPayload
-                },
-                cardSessionId
-            ]);
-
-            console.log('Sending confirmSMSCode message:', message);
-            sendMessage(message);
-
-            setErrorMessage('');
-        } else {
-            alert('Please enter the SMS code.');
+        if (!smsCode.trim()) {
+            Alert.alert('Warnung', 'Bitte geben Sie den SMS-Code ein.');
+            return;
         }
-    };
+
+        if (!/^\d{6}$/.test(smsCode)) {
+            Alert.alert('Warnung', 'Der Bestätigungscode muss 6-stellig sein und darf nur Ziffern enthalten.');
+            return;
+        }
+    
+        const confirmPayload = {
+            smsCode: smsCode
+        };
+    
+        const encodedConfirmPayload = btoa(JSON.stringify(confirmPayload));
+    
+        const message = JSON.stringify([
+            {
+                type: 'confirmSMSCode',
+                payload: encodedConfirmPayload
+            },
+            cardSessionId
+        ]);
+    
+        console.log('Sending confirmSMSCode message:', message);
+        sendMessage(message);
+    
+        setErrorMessage('');
+    };    
 
     return (
         <KeyboardAvoidingView
