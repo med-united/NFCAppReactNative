@@ -17,8 +17,6 @@ import NFCCardReaderProvider
 
 public class NFCScannerController: ScannerController {
   var observer: NSObjectProtocol?
-  var receivedCommandFromFirstSendAPDU: String?
-  var receivedCommandFromSecondSendAPDU: String?
   
   public enum Error: Swift.Error, LocalizedError {
     case cardError(NFCHealthCardSessionError)
@@ -88,28 +86,6 @@ public class NFCScannerController: ScannerController {
         let response = try await command.transmitAsync(to: session.card)
         if let base64String = response.data?.base64EncodedString() {
           resultDict[tagName] = base64String
-        }
-      }
-      
-      let observer = NotificationCenter.default.addObserver(forName: .sendFirstSendAPDUCommandReceived, object: nil, queue: nil) { [weak self] notification in
-        guard let self = self else { return }
-        Task {
-          if let receivedObject = notification.object as? [String: Any], let payload = receivedObject["payload"] as? String {
-            self.receivedCommandFromFirstSendAPDU = payload
-          } else {
-            print("Not the expected String object")
-          }
-        }
-      }
-      
-      let observer2 = NotificationCenter.default.addObserver(forName: .sendSecondSendAPDUCommandReceived, object: nil, queue: nil) { [weak self] notification in
-        guard let self = self else { return }
-        Task {
-          if let receivedObject = notification.object as? [String: Any], let payload = receivedObject["payload"] as? String {
-            self.receivedCommandFromSecondSendAPDU = payload
-          } else {
-            print("Not the expected String object")
-          }
         }
       }
       
@@ -231,7 +207,8 @@ public class NFCScannerController: ScannerController {
         }
       }
       
-      session.updateAlert(message: NSLocalizedString("Success", comment: ""))
+      session.updateAlert(message: NSLocalizedString("Erfolg", comment: ""))
+      Task { @MainActor in self.pState = .idle }
       return jsonData
     })
     else {

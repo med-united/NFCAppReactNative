@@ -70,7 +70,7 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
     // Methods to send from Typescript to NFC communication
 
     @ReactMethod
-    public void handleFirstSendAPDU(String payload) {
+    public void handleSendAPDU(String payload) {
         try {
             Log.d("CardlinkModule", "Received Decoded Payload: " + payload);
             JSONObject jsonObject = new JSONObject(payload);

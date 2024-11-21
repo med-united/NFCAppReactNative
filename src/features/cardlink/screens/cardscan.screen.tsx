@@ -46,7 +46,7 @@ const CardScanScreen = () => {
 
                         const decodedPayloadString = JSON.stringify(decodedPayload);
 
-                        CardlinkModule.handleFirstSendAPDU(decodedPayloadString);
+                        CardlinkModule.handleSendAPDU(decodedPayloadString);
 
                     } catch (error) {
                         console.error('Error decoding sendAPDU payload:', error);
@@ -110,7 +110,7 @@ const CardScanScreen = () => {
         };
     }, []);
 
-    const startNFCScan = () => {
+    const startNFCScan = async () => {
         setLoading(true);
         setScanResult('');
 
@@ -125,18 +125,12 @@ const CardScanScreen = () => {
         console.log("cardSessionId");
         console.log(cardSessionId);
     
-        CardlinkModule.startCardInsertionActivity(canNumber, cardSessionId);
-            /*.then((nfcTag) => {
-                console.log(`EGK data scanned: ${nfcTag}`);
-                sendRegisterEGK(nfcTag);
-            })
-            .catch((error) => {
-                console.error(`NFC scan failed: ${error.message}`);
-            });*/
-    
-        return () => {
-            //egkDataListener.remove();
-        };
+        try {
+            await CardlinkModule.startCardInsertionActivity(canNumber, cardSessionId);
+            console.log('Card scanned successfully');
+        } catch (error) {
+            console.error(`NFC scan failed: ${error.message}`);
+        }
     };
 
     const decodeBase64ToUTF8 = (base64String) => {
@@ -144,11 +138,11 @@ const CardScanScreen = () => {
         return decodeURIComponent(escape(binaryString));
     };
 
-    const sendRegisterEGK = (nfcTag) => {
-        if (isConnected && cardSessionId && nfcTag) {
+    const sendRegisterEGK = (egkCardData) => {
+        if (isConnected && cardSessionId && egkCardData) {
             const uuid = uuidv4();
 
-            const { cvcCA, client, gdo, atr, x509AuthRSA, cvcAuth, x509AuthECC, cardVersion } = JSON.parse(nfcTag);
+            const { cvcCA, client, gdo, atr, x509AuthRSA, cvcAuth, x509AuthECC, cardVersion } = JSON.parse(egkCardData);
 
             const payload = {
                 cvcCA: cvcCA,

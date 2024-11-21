@@ -13,6 +13,8 @@ import React
 class CardlinkModule: RCTEventEmitter {
   private let cardReaderManager = CardReaderManager()
   
+  private var callCounter: Int = 0
+  
   private var resolve: RCTPromiseResolveBlock?
   private var reject: RCTPromiseRejectBlock?
   
@@ -45,16 +47,12 @@ class CardlinkModule: RCTEventEmitter {
     }
   }
   
-  @objc(handleFirstSendAPDU:)
-  func handleFirstSendAPDU(_ payload: String) {
-    print("handleFirstSendAPDU")
+  @objc(handleSendAPDU:)
+  func handleSendAPDU(_ payload: String) {
+    print("handleSendAPDU")
     print("Payload received: \(payload)")
     
-    struct CallCounter {
-      static var count = 0
-    }
-    
-    CallCounter.count += 1
+    self.callCounter += 1
     
     if let jsonData = payload.data(using: .utf8) {
       do {
@@ -67,10 +65,11 @@ class CardlinkModule: RCTEventEmitter {
           
           let apduCommand: [String: Any] = ["payload": apdu]
           
-          if CallCounter.count == 1 {
+          if self.callCounter == 1 {
             NotificationCenter.default.post(name: .sendFirstSendAPDUCommandReceived, object: apduCommand)
-          } else if CallCounter.count == 2 {
+          } else if self.callCounter == 2 {
             NotificationCenter.default.post(name: .sendSecondSendAPDUCommandReceived, object: apduCommand)
+            self.callCounter = 0
           } else {
             print("Function called more than twice.")
           }
@@ -130,6 +129,6 @@ class CardlinkModule: RCTEventEmitter {
   }
   
   deinit {
-    NotificationCenter.default.removeObserver(self, name: .egkDataReceived, object: nil)
+      NotificationCenter.default.removeObserver(self)
   }
 }

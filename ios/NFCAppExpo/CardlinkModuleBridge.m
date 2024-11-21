@@ -15,7 +15,7 @@ RCT_EXTERN_METHOD(startCardInsertionActivity:(NSString *)canNumber
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
 
-RCT_EXTERN_METHOD(handleFirstSendAPDU:(NSString *)payload)
+RCT_EXTERN_METHOD(handleSendAPDU:(NSString *)payload)
 
 RCT_EXTERN_METHOD(finishCardInsertionActivity)
 
