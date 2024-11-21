@@ -11,11 +11,11 @@
 
 This repository implements an Expo-managed React Native application that uses the NFC capabilities of the phone to establish communication between electronic health cards (eGK) and [Cardlink](https://github.com/med-united/virtual-nfc-card-terminal) allowing users to see the prescriptions on their cards and order their medication.
 
-# Execution flow in iPhone
+### Execution flow in iPhone
 
 https://github.com/user-attachments/assets/1915baf3-d04e-4553-bb2d-0589e3059e88
 
-# Execution flow in Android phone
+### Execution flow in Android phone
 
 https://github.com/user-attachments/assets/ddad5d7d-2dd9-4a57-bba8-725044dbf118
 
