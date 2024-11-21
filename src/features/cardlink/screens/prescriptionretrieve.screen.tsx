@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Button, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import { parseString } from 'react-native-xml2js';
-import { MaterialCommunityIcons } from '@expo/vector-icons'; 
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Button } from '../../../shared/components';
 
 const PrescriptionRetrieveScreen = () => {
     const route = useRoute();
@@ -219,12 +220,11 @@ const PrescriptionRetrieveScreen = () => {
             )}
 
             {selectedPrescriptions.length > 0 && (
-                <TouchableOpacity
-                    style={styles.redeemButton}
-                    onPress={redeemPrescriptions}
-                >
-                    <Text style={styles.redeemButtonText}>Einlösen</Text>
-                </TouchableOpacity>
+                <Button
+                title="Einlösen"
+                onPress={redeemPrescriptions}
+                icon="file-send"
+            />
             )}
         </ScrollView>
     );
