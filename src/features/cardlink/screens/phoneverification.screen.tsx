@@ -80,7 +80,6 @@ const PhoneVerificationScreen = () => {
                 cardSessionId
             ]);
 
-            console.log('Sending message:', message);
             sendMessage(message);
 
             setModalVisible(true);

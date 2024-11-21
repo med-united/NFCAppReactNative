@@ -167,7 +167,6 @@ const CardScanScreen = () => {
                 uuid
             ]);
 
-            console.log('Sending registerEGK message:', message);
             sendMessage(message);
         } else {
             console.warn('WebSocket is not connected or missing data. Cannot send message.');
