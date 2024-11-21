@@ -72,6 +72,10 @@ const CardScanScreen = () => {
                         setModalVisible(true);
                         setScanResult('Rezepte erfolgreich erhalten.');
 
+                        if (Platform.OS === 'ios' && eRezeptTokens && eRezeptBundles && eRezeptTokens !== '' && eRezeptBundles !== '') {
+                            handleModalClose();
+                        }
+
                     } catch (error) {
                         console.error('Error decoding eRezeptBundlesFromAVS payload:', error);
                     }
@@ -109,7 +113,12 @@ const CardScanScreen = () => {
     const startNFCScan = () => {
         setLoading(true);
         setScanResult('');
-        setModalVisible(true);
+
+        if (Platform.OS === 'ios') {
+            setModalVisible(false);
+        } else {
+            setModalVisible(true);
+        }
     
         console.log("canNumber");
         console.log(canNumber);
@@ -202,7 +211,6 @@ const CardScanScreen = () => {
     const handleModalClose = () => {
         console.log("Close button clicked");
         setModalVisible(false);
-        setScanResult('');
 
         router.push({
             pathname: 'cardlink/prescriptionretrieve',
