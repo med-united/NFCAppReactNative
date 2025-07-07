@@ -33,6 +33,7 @@ https://github.com/user-attachments/assets/ddad5d7d-2dd9-4a57-bba8-725044dbf118
 
     ```bash
     npx --clear expo run:android
+    ANDROID_HOME=/home/manuel/Android/Sdk npx --clear expo run:android
     ```
 
 ## Steps to run the app in an iPhone
