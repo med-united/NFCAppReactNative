@@ -12,6 +12,7 @@ interface WebSocketContextProps {
     sendMessage: (message: string) => void;
     onMessage: (handler: (message: any) => void) => void;
     setConnectionMessage: React.Dispatch<React.SetStateAction<{ text: string; style: object }[]>>;
+    removeMessageHandler: (handler: (message: any) => void) => void;
 }
 
 const WebSocketContext = createContext<WebSocketContextProps>({
@@ -22,7 +23,8 @@ const WebSocketContext = createContext<WebSocketContextProps>({
     connect: () => Promise.resolve(),
     sendMessage: () => {},
     onMessage: () => {},
-    setConnectionMessage: () => {}
+    setConnectionMessage: () => {},
+    removeMessageHandler: () => {}
 });
 
 const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
@@ -92,6 +94,10 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
         messageHandlers.current.push(handler);
     };
 
+    const removeMessageHandler = (handler: (message: any) => void) => {
+        messageHandlers.current = messageHandlers.current.filter(h => h !== handler);
+    };
+
     return (
         <WebSocketContext.Provider value={{
             socket,
@@ -101,7 +107,8 @@ const WebSocketProvider = ({ children }: { children: React.ReactNode }) => {
             connect,
             sendMessage,
             onMessage,
-            setConnectionMessage
+            setConnectionMessage,
+            removeMessageHandler
         }}>
             {children}
         </WebSocketContext.Provider>

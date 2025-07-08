@@ -20,11 +20,12 @@ import com.facebook.react.modules.core.DeviceEventManagerModule;
 public class CardlinkModule extends ReactContextBaseJavaModule implements LifecycleEventListener {
 
     private Promise scanPromise;
+    private int listenerCount = 0;
 
     public CardlinkModule(ReactApplicationContext reactContext) {
         super(reactContext);
-        EventBus.getDefault().register(this);
         reactContext.addLifecycleEventListener(this);
+        Log.d("CardlinkModule", "CardlinkModule initialized");
     }
 
     @Override
@@ -45,10 +46,10 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
         intent.putExtra("CAN_NUMBER", canNumber);
         intent.putExtra("EXPLICIT_START", true);
         currentActivity.startActivityForResult(intent, 1);
+        scanPromise = promise;
     }
 
     // Methods to send from NFC communication to Typescript
-
     private void sendEventToReactNative(String eventName, String eventData) {
         getReactApplicationContext()
                 .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
@@ -83,20 +84,49 @@ public class CardlinkModule extends ReactContextBaseJavaModule implements Lifecy
 
     @Override
     public void onHostPause() {
+        Log.d("CardlinkModule", "onHostPause");
     }
 
     @Override
     public void onHostResume() {
+        Log.d("CardlinkModule", "onHostResume");
     }
 
     @Override
     public void onHostDestroy() {
-        EventBus.getDefault().unregister(this);
+        Log.d("CardlinkModule", "onHostDestroy");
     }
 
     @ReactMethod
     public void finishCardInsertionActivity() {
         Log.d("CardlinkModule", "Posting FinishActivityEvent");
         EventBus.getDefault().post(new FinishActivityEvent());
+        getCurrentActivity().setResult(Activity.RESULT_OK);
+        Log.d("CardlinkModule", "Card insertion activity finished");
+        scanPromise.resolve("Card insertion activity finished successfully");
+    }
+
+    @ReactMethod
+    public void addListener(String eventName) {
+        Log.d("CardlinkModule", "addListener "+listenerCount);
+        if (listenerCount == 0) {
+            Log.d("CardlinkModule", "Event listener count is zero, setting up listeners");
+            // Set up any upstream listeners or background tasks as necessary
+            // Register the EventBus and lifecycle event listener
+            EventBus.getDefault().register(this);
+        }
+
+        listenerCount += 1;
+    }
+
+    @ReactMethod
+    public void removeListeners(Integer count) {
+        listenerCount -= count;
+        Log.d("CardlinkModule", "removeListeners "+listenerCount);
+        if (listenerCount == 0) {
+            Log.d("CardlinkModule", "Event listener count is zero, deleting listeners");
+            // Remove upstream listeners, stop unnecessary background tasks
+            EventBus.getDefault().unregister(this);
+        }
     }
 }

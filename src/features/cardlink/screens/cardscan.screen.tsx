@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, SafeAreaView, ScrollView, StyleSheet, DeviceEventEmitter, NativeModules, Image, Dimensions, Platform, NativeEventEmitter } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { CardScanModal } from '@features/cardlink/screens/cardscan.modal';
@@ -20,12 +20,12 @@ const CardScanScreen = () => {
     const [loading, setLoading] = useState(false);
     const [scanResult, setScanResult] = useState('');
     const [modalVisible, setModalVisible] = useState(false);
-    const { sendMessage, isConnected, cardSessionId, onMessage } = useWebSocketContext();
+    const { sendMessage, isConnected, cardSessionId, onMessage, removeMessageHandler } = useWebSocketContext();
 
     const [eRezeptTokens, setERezeptTokens] = useState(null);
     const [eRezeptBundles, setERezeptBundles] = useState(null);
 
-    const eventEmitter = Platform.OS === 'ios' ? new NativeEventEmitter(CardlinkModule) : DeviceEventEmitter;
+    const eventEmitter = new NativeEventEmitter(CardlinkModule);
 
     useEffect(() => {
         console.log('Received CAN Number:', canNumber);
@@ -85,30 +85,38 @@ const CardScanScreen = () => {
                 console.log('Unexpected message format:', message);
             }
         };
+        console.log('MessageHandler: Addding message handler for WebSocket messages');
         onMessage(messageHandler);
 
         return () => {
-            onMessage(() => {});
+            console.log('MessageHandler: Cleaning up message handler');
+            removeMessageHandler(messageHandler);
         };
     }, [onMessage]);
 
-    useEffect(() => {
-        const egkDataListener = eventEmitter.addListener('onEgkDataEvent', (data) => {
-            console.log('Received eGK data:', data);
-            sendRegisterEGK(data);
-        });
+    const handleEgkRegister =  useCallback((data) => {
+        console.log('Received eGK data:', data);
+        sendRegisterEGK(data);
+    }, []);
 
-        const apduResponseListener = eventEmitter.addListener('onApduResponseEvent', (response) => {
-            apduResponseCount += 1;
-            console.log('Received APDU response:', response);
-            sendApduResponse(response);
-        });
+    const handleApduResponseListener = useCallback((response) => {
+        apduResponseCount += 1;
+        console.log('Received APDU response:', response);
+        sendApduResponse(response);
+    }, []);
+
+
+    useEffect(() => {
+        console.log('Setting up event listeners for eGK data and APDU responses');
+        const egkDataListener = eventEmitter.addListener('onEgkDataEvent', handleEgkRegister);
+        const apduResponseListener = eventEmitter.addListener('onApduResponseEvent', handleApduResponseListener);
 
         return () => {
+            console.log('Removing event listeners for eGK data and APDU responses');
             egkDataListener.remove();
             apduResponseListener.remove();
         };
-    }, []);
+    }, [handleEgkRegister, handleApduResponseListener]);
 
     const startNFCScan = async () => {
         setLoading(true);

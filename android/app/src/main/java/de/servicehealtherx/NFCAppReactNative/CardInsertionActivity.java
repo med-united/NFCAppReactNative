@@ -57,6 +57,13 @@ public class CardInsertionActivity extends AppCompatActivity {
         Log.d("CardInsertionActivity", "Card reader initialized");
     }
 
+    /*@Override
+    protected void onStart() {
+        super.onStart();
+        initializeEventBus();
+        Log.d("CardInsertionActivity", "onStart called");
+    }*/
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -84,6 +91,7 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void initializeEventBus() {
         EventBus eventBus = EventBus.getDefault();
+        Log.e("CardInsertionActivity", "register EventBus");
         eventBus.register(this);
         if (cardCommandHandler != null) {
             eventBus.register(cardCommandHandler);
@@ -94,6 +102,8 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void unregisterEventBus() {
         EventBus eventBus = EventBus.getDefault();
+        Log.e("CardInsertionActivity", "unregister EventBus");
+        eventBus.unregister(this);
         if (cardCommandHandler != null) {
             eventBus.unregister(cardCommandHandler);
         } else {
@@ -170,6 +180,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         Log.d("CardInsertionActivity", "onStop called");
+        unregisterEventBus();
         if (nfcAdapter != null) {
             nfcAdapter.disableForegroundDispatch(this);
         }
@@ -179,7 +190,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        unregisterEventBus();
         Log.d("CardInsertionActivity", "onDestroy called");
     }
 
